@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="KH ATR × FP&A Collaboration">
+<meta name="theme-color" content="#c8102e">
+<title>Kraft Heinz · ATR × FP&A Collaboration</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,900&family=Oswald:wght@400;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* ─── CONFIG NOTICE ─── */
+/* Edit the GITHUB_CONFIG block in the JS section below before deploying */
+
+:root{
+  --red:#c8102e; --red-d:#9e0b22; --red-l:#e83050; --red-p:#fff0f2;
+  --grn:#2d8653; --grn-l:#3aaa6a; --grn-p:#edfaf3;
+  --blu:#5b8fa8; --blu-p:#e8f4fa;
+  --gld:#e8920a; --gld-p:#fff8e8;
+  --bg:#daeef8; --wht:#fff; --off:#f7fbfd;
+  --txt:#1a2a35; --mut:#6b8a9a; --bdr:#cde0ea;
+  --shd:rgba(26,60,80,.10); --shd2:rgba(26,60,80,.16);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;}
+html{height:100%;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;overflow-y:auto;height:100%;}
+
+/* ─── SCREENS ─── */
+.screen{min-height:100vh;display:none;flex-direction:column;align-items:center;padding:16px 16px 80px;overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch;}
+.screen.active{display:flex;}
+
+/* ─── HUD ─── */
+#hud{position:fixed;top:0;left:0;right:0;z-index:500;padding:10px 14px;display:none;align-items:center;justify-content:space-between;gap:6px;background:rgba(255,255,255,.97);border-bottom:3px solid var(--red);box-shadow:0 2px 16px var(--shd);}
+#hud.show{display:flex;}
+.hc{display:flex;align-items:center;gap:5px;background:var(--off);border:1.5px solid var(--bdr);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;}
+.hs{color:var(--gld);}
+.ht{color:var(--grn);font-family:'Oswald',sans-serif;font-size:14px;}
+.ht.warn{color:var(--red);animation:pulse .7s infinite;}
+.hp{color:var(--mut);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.hbar{position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--bdr);}
+.hbar-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gld));transition:width .6s cubic-bezier(.4,0,.2,1);}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ─── FOOD DECO ─── */
+.food-img{position:absolute;pointer-events:none;z-index:0;filter:drop-shadow(0 8px 16px rgba(0,0,0,.15));animation:foodFloat 7s ease-in-out infinite alternate;}
+.food-bottle{position:absolute;pointer-events:none;z-index:0;filter:drop-shadow(0 10px 18px rgba(200,16,46,.2));animation:bottleFloat 9s ease-in-out infinite alternate;}
+@keyframes foodFloat{0%{transform:translateY(0) rotate(-3deg) scale(1);}100%{transform:translateY(-20px) rotate(4deg) scale(1.06);}}
+@keyframes bottleFloat{0%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-8px) rotate(1deg);}100%{transform:translateY(-18px) rotate(-3deg);}}
+.fe{display:block;line-height:1;user-select:none;}
+
+/* ─── WELCOME ─── */
+#welcomeScreen{
+  background:radial-gradient(ellipse at 15% 90%,rgba(200,16,46,.08) 0%,transparent 45%),
+  radial-gradient(ellipse at 85% 10%,rgba(91,143,168,.12) 0%,transparent 45%),
+  linear-gradient(160deg,#daeef8 0%,#eaf5fb 40%,#f5fbff 100%);
+  padding-top:24px;
+}
+.hero-banner{background:linear-gradient(135deg,#fff5f6 0%,#fff 60%,#f5fff8 100%);border:2.5px solid var(--red);border-radius:20px;padding:24px 20px;max-width:500px;width:100%;box-shadow:0 10px 36px rgba(200,16,46,.18);text-align:center;margin-bottom:18px;position:relative;z-index:1;overflow:hidden;animation:zoomIn .6s cubic-bezier(.22,1,.36,1) .2s both;}
+.hero-banner::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--red),var(--gld),var(--grn));}
+.hb-emoji{font-size:clamp(32px,7vw,48px);display:block;margin-bottom:8px;}
+.hb-title{font-family:'Oswald',sans-serif;font-size:clamp(15px,4vw,20px);font-weight:700;color:var(--red);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;}
+.hb-main{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(16px,4vw,22px);font-weight:900;color:var(--txt);line-height:1.35;margin-bottom:10px;}
+.hb-sub{font-size:clamp(12px,2.5vw,14px);color:var(--mut);line-height:1.65;border-top:2px dashed rgba(200,16,46,.2);padding-top:10px;}
+.hb-sub strong{color:var(--red);}
+
+/* ─── CARD / FORM ─── */
+.card{background:white;border:1.5px solid var(--bdr);border-radius:20px;padding:22px;width:100%;box-shadow:0 6px 28px var(--shd);position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--red),var(--gld));}
+.fl{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700;color:var(--mut);margin-bottom:6px;}
+.fi{width:100%;padding:15px 18px;background:var(--off);border:2px solid var(--bdr);border-radius:11px;color:var(--txt);font-size:16px;font-family:'Inter',sans-serif;font-weight:700;outline:none;transition:border-color .2s;-webkit-appearance:none;}
+.fi:focus{border-color:var(--red);}
+.fi::placeholder{color:var(--mut);font-weight:400;}
+.rules-box{background:linear-gradient(135deg,var(--off),#f0faff);border:1.5px solid var(--bdr);border-radius:14px;padding:14px;margin-top:12px;}
+.rules-box li{list-style:none;display:flex;align-items:flex-start;gap:9px;padding:6px 0;border-bottom:1px solid var(--bdr);font-size:12px;color:#334455;line-height:1.4;}
+.rules-box li:last-child{border-bottom:none;}
+.ri{color:var(--red);font-size:14px;flex-shrink:0;margin-top:1px;}
+
+/* ─── BUTTONS ─── */
+.btn{padding:16px 28px;border-radius:13px;border:none;cursor:pointer;font-family:'Oswald',sans-serif;font-weight:600;font-size:17px;letter-spacing:.7px;transition:all .2s;width:100%;touch-action:manipulation;min-height:52px;}
+.btn:active{transform:scale(.97);}
+.btn-red{background:linear-gradient(135deg,var(--red-d),var(--red-l));color:white;box-shadow:0 6px 20px rgba(200,16,46,.38);}
+.btn-red:hover{box-shadow:0 10px 28px rgba(200,16,46,.5);transform:translateY(-2px);}
+.btn-gld{background:linear-gradient(135deg,#bf7808,var(--gld));color:white;box-shadow:0 6px 20px rgba(232,146,10,.3);}
+.btn-out{background:white;border:2px solid var(--bdr);color:var(--mut);font-size:14px;padding:12px 20px;}
+.btn-out:hover{border-color:var(--red);color:var(--red);}
+.btn-skip{background:white;border:1.5px solid var(--bdr);color:var(--mut);font-size:11px;letter-spacing:.5px;padding:9px 18px;border-radius:8px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600;transition:all .2s;min-height:40px;}
+
+/* ─── GAME SCREEN ─── */
+#gameScreen{
+  padding-top:76px;padding-bottom:80px;
+  background:radial-gradient(ellipse at 5% 92%,rgba(200,16,46,.10) 0%,transparent 42%),
+  radial-gradient(ellipse at 95% 8%,rgba(232,96,10,.07) 0%,transparent 40%),
+  linear-gradient(155deg,#fff8f8 0%,#fff 50%,#fffaf5 100%);
+}
+
+/* ─── PROGRESS BAR ─── */
+.prog-wrap{width:100%;max-width:580px;margin-bottom:14px;}
+.prog-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.prog-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);}
+.prog-count{font-family:'Oswald',sans-serif;font-size:14px;font-weight:700;color:var(--red);}
+.prog-track{height:10px;background:#e0ecf2;border-radius:6px;overflow:hidden;border:1px solid var(--bdr);}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gld));border-radius:6px;transition:width .6s cubic-bezier(.4,0,.2,1);}
+
+/* ─── TIMER BAR ─── */
+.timer-wrap{width:100%;max-width:580px;margin-bottom:14px;}
+.timer-label{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin-bottom:5px;display:flex;justify-content:space-between;}
+.timer-track{height:9px;background:#e0ecf2;border-radius:6px;overflow:hidden;border:1px solid var(--bdr);}
+.timer-fill{height:100%;background:linear-gradient(90deg,var(--grn),var(--gld));border-radius:6px;transition:width .8s linear;}
+.timer-fill.low{background:linear-gradient(90deg,var(--red-d),var(--red-l));}
+
+/* ─── QUESTION ILLUSTRATION ─── */
+.q-illustration{
+  width:100%;max-width:580px;
+  text-align:center;margin-bottom:14px;
+  font-size:clamp(42px,10vw,72px);
+  letter-spacing:8px;
+  animation:illustIn .5s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes illustIn{0%{opacity:0;transform:scale(.6) rotate(-8deg);}60%{transform:scale(1.08) rotate(2deg);}100%{opacity:1;transform:scale(1) rotate(0);}}
+
+/* ─── QUESTION CARD ─── */
+.q-card{background:white;border:2px solid var(--bdr);border-radius:18px;padding:22px 20px;width:100%;max-width:580px;text-align:center;margin-bottom:16px;box-shadow:0 6px 24px var(--shd);animation:qSlideIn .45s cubic-bezier(.22,1,.36,1) both;}
+@keyframes qSlideIn{0%{opacity:0;transform:translateY(24px) scale(.97);}100%{opacity:1;transform:translateY(0) scale(1);}}
+.q-num{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--mut);margin-bottom:10px;font-weight:700;}
+.q-text{font-size:clamp(15px,3.5vw,18px);font-weight:700;color:var(--txt);line-height:1.55;}
+
+/* ─── OPTIONS ─── */
+.opts{display:flex;flex-direction:column;gap:10px;width:100%;max-width:580px;}
+.opt{background:white;border:2px solid var(--bdr);border-radius:13px;padding:15px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s;text-align:left;display:flex;align-items:center;gap:12px;color:var(--txt);min-height:52px;box-shadow:0 2px 8px var(--shd);opacity:0;}
+.opt.revealed{animation:optReveal .4s cubic-bezier(.22,1,.36,1) both;opacity:1;}
+@keyframes optReveal{0%{opacity:0;transform:translateX(16px);}100%{opacity:1;transform:translateX(0);}}
+.opt:hover:not(.disabled){border-color:var(--red);background:var(--red-p);}
+.opt.chosen{border-color:var(--gld)!important;background:var(--gld-p)!important;}
+.opt.disabled{pointer-events:none;opacity:.65;}
+.opt-letter{width:30px;height:30px;border-radius:8px;background:var(--red-p);color:var(--red);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-weight:700;font-size:13px;flex-shrink:0;}
+.opt.chosen .opt-letter{background:rgba(232,146,10,.2);color:var(--gld);}
+
+/* ─── ACTION ROW ─── */
+.action-row{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:580px;margin-top:10px;gap:10px;}
+
+/* ─── CLUE TOAST ─── */
+#clueToast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(0);z-index:600;background:rgba(10,0,20,.95);border:2px solid var(--gld);border-radius:20px;padding:22px 30px;text-align:center;box-shadow:0 0 60px rgba(232,146,10,.4),0 20px 60px rgba(0,0,0,.5);transition:transform .3s cubic-bezier(.22,1,.36,1);pointer-events:none;min-width:230px;backdrop-filter:blur(12px);}
+#clueToast.show{transform:translate(-50%,-50%) scale(1);}
+.ct-icon{font-size:40px;display:block;margin-bottom:6px;animation:clueIconSpin .5s ease both;}
+@keyframes clueIconSpin{0%{transform:rotate(-20deg) scale(0)}60%{transform:rotate(10deg) scale(1.15)}100%{transform:rotate(0) scale(1)}}
+.ct-title{font-family:'Oswald',sans-serif;font-size:16px;font-weight:700;color:var(--gld);letter-spacing:1px;margin-bottom:3px;}
+.ct-sub{font-size:11px;color:rgba(255,255,255,.6);font-weight:600;}
+.ct-count{font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;color:white;margin-top:6px;}
+
+/* ─── INTRO OVERLAY ─── */
+#introOverlay{position:fixed;inset:0;z-index:900;display:none;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#0d0005,#1a0008,#0a0d1a);overflow:hidden;}
+#introOverlay.active{display:flex;}
+.intro-particles{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.intro-particle{position:absolute;border-radius:50%;animation:particleFly 2s ease-out forwards;opacity:0;}
+@keyframes particleFly{0%{transform:translate(0,0) scale(0);opacity:1;}100%{transform:translate(var(--tx),var(--ty)) scale(1);opacity:0;}}
+.intro-badge{font-family:'Oswald',sans-serif;font-size:12px;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:10px;animation:fadeUp .5s ease both;}
+.intro-icon-big{font-size:clamp(56px,14vw,96px);filter:drop-shadow(0 0 30px rgba(200,16,46,.6));margin-bottom:10px;animation:iconBounce .8s cubic-bezier(.22,1,.36,1) .2s both;}
+.intro-title{font-family:'Playfair Display',serif;font-style:italic;font-size:clamp(28px,7vw,56px);font-weight:900;color:white;text-align:center;line-height:1.1;text-shadow:0 0 60px rgba(200,16,46,.7);animation:zoomIn .6s cubic-bezier(.22,1,.36,1) .35s both;}
+.intro-cd{font-family:'Oswald',sans-serif;font-size:clamp(60px,18vw,110px);font-weight:900;color:var(--red);line-height:1;text-shadow:0 0 40px rgba(200,16,46,.6);margin-top:16px;}
+.intro-cd.pop{animation:countPop .4s cubic-bezier(.22,1,.36,1);}
+@keyframes countPop{0%{transform:scale(1.8);opacity:.3;}60%{transform:scale(.9);}100%{transform:scale(1);opacity:1;}}
+.intro-go{font-family:'Oswald',sans-serif;font-size:clamp(48px,14vw,96px);font-weight:900;letter-spacing:4px;background:linear-gradient(135deg,var(--red),var(--gld));-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:goPop .5s cubic-bezier(.22,1,.36,1) both;}
+@keyframes goPop{0%{transform:scale(0) rotate(-10deg);opacity:0;}60%{transform:scale(1.15) rotate(2deg);}100%{transform:scale(1) rotate(0);opacity:1;}}
+
+/* ─── GAME FLASH ─── */
+#gameFlash{position:fixed;inset:0;z-index:800;background:rgba(200,16,46,.18);pointer-events:none;opacity:0;}
+#gameFlash.flash{animation:flashAnim .7s ease both;}
+@keyframes flashAnim{0%{opacity:0;}30%{opacity:1;}100%{opacity:0;}}
+
+/* ─── RESULTS ─── */
+#resultsScreen{padding-top:36px;justify-content:center;background:radial-gradient(ellipse at 20% 80%,rgba(200,16,46,.08) 0%,transparent 45%),linear-gradient(160deg,#fff8f8 0%,#eaf5fb 60%,#f5fff8 100%);}
+.res-card{background:white;border:2px solid var(--bdr);border-radius:24px;padding:28px 22px;max-width:480px;width:100%;text-align:center;box-shadow:0 10px 44px var(--shd2);}
+.res-card::before{content:'';display:block;height:5px;background:linear-gradient(90deg,var(--red),var(--gld),var(--grn));border-radius:4px;margin:-28px -22px 26px;}
+.trophy-anim{font-size:72px;display:block;animation:trophyBounce 1.2s ease-in-out infinite alternate;}
+@keyframes trophyBounce{0%{transform:translateY(0) scale(1)}100%{transform:translateY(-10px) scale(1.07)}}
+.res-rank{font-family:'Oswald',sans-serif;font-size:clamp(17px,4vw,24px);font-weight:700;margin:8px 0 4px;letter-spacing:.5px;}
+.res-rank.pass{color:var(--grn);}
+.res-rank.fail{color:var(--red);}
+.humor-box{border-radius:12px;padding:14px 16px;margin:10px 0;font-size:13px;line-height:1.6;text-align:left;}
+.humor-box.pass{background:var(--grn-p);border:1.5px solid rgba(45,134,83,.25);color:#1e6640;}
+.humor-box.fail{background:var(--red-p);border:1.5px solid rgba(200,16,46,.22);color:#8b0d1e;}
+.humor-box strong{display:block;font-family:'Oswald',sans-serif;font-size:15px;margin-bottom:5px;}
+.res-big{font-family:'Oswald',sans-serif;font-size:68px;font-weight:700;line-height:1;margin:8px 0;}
+.res-big.pass{color:var(--grn);}
+.res-big.fail{color:var(--red);}
+.res-pct{font-size:18px;color:var(--mut);font-weight:700;}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;}
+.rs{background:var(--off);border:1.5px solid var(--bdr);border-radius:11px;padding:11px;}
+.rl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);margin-bottom:3px;font-weight:600;}
+.rv{font-family:'Oswald',sans-serif;font-size:16px;font-weight:700;color:var(--txt);}
+.sep{height:1.5px;background:var(--bdr);margin:12px 0;}
+
+/* Save status */
+.save-status{background:var(--off);border:1.5px solid var(--bdr);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.save-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.save-dot.saving{background:var(--gld);animation:pulse .8s infinite;}
+.save-dot.saved{background:var(--grn);}
+.save-dot.error{background:var(--red);}
+
+/* ─── ADMIN LOGIN ─── */
+#adminLoginScreen{background:linear-gradient(135deg,#1a0a0a,#2d0d0d);justify-content:center;}
+.admin-card{background:rgba(255,255,255,.06);border:1.5px solid rgba(200,16,46,.4);border-radius:20px;padding:32px 24px;max-width:400px;width:100%;text-align:center;backdrop-filter:blur(10px);}
+.admin-input{width:100%;padding:14px 16px;background:rgba(255,255,255,.08);border:2px solid rgba(200,16,46,.35);border-radius:11px;color:white;font-size:17px;font-family:'Oswald',sans-serif;font-weight:700;outline:none;text-align:center;letter-spacing:4px;margin-bottom:14px;-webkit-appearance:none;}
+.admin-input::placeholder{color:rgba(255,255,255,.25);letter-spacing:1px;font-size:13px;}
+.admin-err{color:#ff6b6b;font-size:13px;margin-bottom:12px;display:none;font-weight:600;}
+
+/* ─── DASHBOARD ─── */
+#dashScreen{background:#f0f4f8;padding-top:20px;}
+.dash-hdr{width:100%;max-width:720px;background:linear-gradient(135deg,var(--red-d),var(--red-l));color:white;border-radius:18px;padding:20px;text-align:center;margin-bottom:16px;box-shadow:0 8px 28px rgba(200,16,46,.3);}
+.dash-hdr h2{font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;letter-spacing:.5px;}
+.dash-hdr p{font-size:12px;opacity:.8;margin-top:3px;}
+.dash-nav{display:flex;gap:8px;width:100%;max-width:720px;margin-bottom:16px;flex-wrap:wrap;}
+.dash-tab{flex:1;min-width:100px;padding:10px 14px;background:white;border:2px solid var(--bdr);border-radius:10px;font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-align:center;color:var(--mut);transition:all .2s;}
+.dash-tab.active{background:var(--red);color:white;border-color:var(--red);}
+.dash-panel{display:none;width:100%;max-width:720px;}
+.dash-panel.active{display:block;}
+.dash-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px;margin-bottom:16px;}
+.dstat{background:white;border:1.5px solid var(--bdr);border-radius:13px;padding:16px 10px;text-align:center;box-shadow:0 3px 12px var(--shd);}
+.dsi{font-size:26px;margin-bottom:5px;display:block;}
+.dsv{font-family:'Oswald',sans-serif;font-size:26px;font-weight:700;color:var(--red);}
+.dsl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin-top:2px;font-weight:600;}
+.lb-title{font-family:'Oswald',sans-serif;font-size:17px;font-weight:700;color:var(--txt);margin-bottom:10px;}
+.lb-row{background:white;border:1.5px solid var(--bdr);border-radius:11px;padding:11px 16px;margin-bottom:7px;display:flex;align-items:center;gap:11px;box-shadow:0 2px 8px var(--shd);}
+.lb-row.r1{border-color:var(--gld);background:var(--gld-p);}
+.lb-row.r2{border-color:#9ca3af;background:#f9f9fa;}
+.lb-row.r3{border-color:#d97706;background:#fff8ee;}
+.lb-rank{font-family:'Oswald',sans-serif;font-size:17px;font-weight:700;min-width:30px;}
+.lb-name{flex:1;font-weight:700;font-size:13px;}
+.lb-score{font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;color:var(--red);}
+.export-bar{width:100%;max-width:720px;background:var(--grn-p);border:1.5px solid rgba(45,134,83,.25);border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap;}
+.export-bar span{font-size:12px;color:var(--grn);font-weight:600;flex:1;}
+.export-btn{background:var(--grn);color:white;border:none;border-radius:8px;padding:8px 16px;font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.github-status{width:100%;max-width:720px;background:white;border:1.5px solid var(--bdr);border-radius:12px;padding:14px 16px;margin-bottom:14px;font-size:12px;color:var(--mut);}
+.github-status strong{color:var(--txt);}
+
+/* ─── PBI PANEL ─── */
+.pbi-header{background:linear-gradient(135deg,#1a3a5c,#1e4976);border-radius:16px;padding:18px;margin-bottom:14px;color:white;display:flex;align-items:center;gap:14px;}
+.pbi-logo{font-size:34px;}
+.pbi-title-area h3{font-family:'Oswald',sans-serif;font-size:17px;font-weight:700;}
+.pbi-title-area p{font-size:11px;opacity:.7;margin-top:2px;}
+.pbi-live{display:inline-flex;align-items:center;gap:4px;background:rgba(0,255,100,.15);border:1px solid rgba(0,255,100,.3);border-radius:10px;padding:2px 10px;font-size:10px;font-weight:700;color:#7fff9f;letter-spacing:1px;text-transform:uppercase;margin-top:5px;}
+.pbi-live::before{content:'';width:6px;height:6px;background:#4dff80;border-radius:50%;animation:livePulse 1.5s infinite;}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(.8);}}
+.pbi-kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:14px;}
+.pbi-kpi{background:white;border-radius:12px;padding:15px;box-shadow:0 3px 14px var(--shd);border-top:4px solid;}
+.pbi-kpi.kb{border-color:#1e4976;} .pbi-kpi.kg{border-color:var(--grn);} .pbi-kpi.kr{border-color:var(--red);} .pbi-kpi.kgd{border-color:var(--gld);}
+.pbi-kpi-icon{font-size:22px;margin-bottom:5px;display:block;}
+.pbi-kpi-val{font-family:'Oswald',sans-serif;font-size:28px;font-weight:700;color:var(--txt);line-height:1;}
+.pbi-kpi-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin-top:3px;font-weight:600;}
+.pbi-kpi-trend{font-size:11px;font-weight:700;margin-top:3px;}
+.tu{color:var(--grn);} .td{color:var(--red);}
+.pbi-chart{background:white;border-radius:14px;padding:16px;box-shadow:0 3px 14px var(--shd);margin-bottom:14px;}
+.pbi-chart-title{font-family:'Oswald',sans-serif;font-size:13px;font-weight:700;color:var(--txt);margin-bottom:12px;}
+.bar-chart{display:flex;flex-direction:column;gap:7px;}
+.bar-row{display:flex;align-items:center;gap:8px;}
+.bar-label{font-size:10px;color:var(--mut);font-weight:600;min-width:64px;text-align:right;}
+.bar-track{flex:1;background:#f0f4f8;border-radius:4px;height:20px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:6px;font-size:10px;font-weight:700;color:white;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.bar-val{font-size:10px;color:var(--txt);font-weight:700;min-width:24px;text-align:right;}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp{0%{opacity:0;transform:translateY(-16px);}100%{opacity:1;transform:translateY(0);}}
+@keyframes zoomIn{0%{opacity:0;transform:scale(.7);}100%{opacity:1;transform:scale(1);}}
+@keyframes iconBounce{0%{opacity:0;transform:scale(0) rotate(-20deg);}60%{transform:scale(1.15) rotate(5deg);}100%{opacity:1;transform:scale(1) rotate(0);}}
+.score-pop{animation:scorePop .5s cubic-bezier(.22,1,.36,1);}
+@keyframes scorePop{0%{transform:scale(1);}40%{transform:scale(1.35);}70%{transform:scale(.95);}100%{transform:scale(1);}}
+.trophy-entry{animation:trophyEntry 1s cubic-bezier(.22,1,.36,1) .3s both;}
+@keyframes trophyEntry{0%{opacity:0;transform:translateY(-60px) scale(.5) rotate(-15deg);}60%{transform:translateY(8px) scale(1.08) rotate(3deg);}100%{opacity:1;transform:translateY(0) scale(1) rotate(0);}}
+.rank-entry{animation:fadeSlideUp .5s ease .7s both;opacity:0;}
+.humor-entry{animation:fadeSlideUp .5s ease .9s both;opacity:0;}
+.score-entry{animation:fadeSlideUp .6s cubic-bezier(.22,1,.36,1) 1.1s both;opacity:0;}
+.grid-entry{animation:fadeSlideUp .5s ease 1.4s both;opacity:0;}
+@keyframes fadeSlideUp{0%{opacity:0;transform:translateY(20px);}100%{opacity:1;transform:translateY(0);}}
+
+/* ─── CONFETTI ─── */
+.cf{position:fixed;top:-10px;pointer-events:none;z-index:700;border-radius:2px;animation:cfFall linear forwards;}
+@keyframes cfFall{0%{transform:translateY(-10px) rotate(0);opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* ═══════════════════════════════════════════
+   ANIMATED SCENE SYSTEM
+   ═══════════════════════════════════════════ */
+
+/* Scene container */
+.scene{
+  width:100%;height:180px;
+  background:linear-gradient(160deg,#f0f8ff 0%,#e8f4fa 100%);
+  border-radius:18px;border:2px solid var(--bdr);
+  margin-bottom:14px;position:relative;overflow:hidden;
+  box-shadow:0 4px 20px var(--shd);
+}
+
+/* Ground */
+.ground{position:absolute;bottom:0;left:0;right:0;height:36px;background:linear-gradient(180deg,#8bc34a,#689f38);border-radius:0 0 16px 16px;}
+.ground::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:rgba(255,255,255,.25);}
+
+/* Sky gradient variants */
+.sky-day{background:linear-gradient(160deg,#e3f2fd 0%,#bbdefb 100%);}
+.sky-office{background:linear-gradient(160deg,#f3e5f5 0%,#e8f5e9 100%);}
+.sky-data{background:linear-gradient(160deg,#e8eaf6 0%,#e3f2fd 100%);}
+.sky-vault{background:linear-gradient(160deg,#fce4ec 0%,#f3e5f5 100%);}
+.sky-factory{background:linear-gradient(160deg,#efebe9 0%,#e0e0e0 100%);}
+
+/* ── PROFESSIONAL PERSON (CSS character) ── */
+.person{
+  position:absolute;bottom:36px;
+  display:flex;flex-direction:column;align-items:center;
+  animation:personBounce 2s ease-in-out infinite;
+}
+@keyframes personBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+.person.walk{animation:personWalk 1s ease-in-out infinite;}
+@keyframes personWalk{0%,100%{transform:translateY(0) rotate(0);}25%{transform:translateY(-3px) rotate(-1deg);}75%{transform:translateY(-3px) rotate(1deg);}}
+.person-head{
+  width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(135deg,#ffcc80,#ffb74d);
+  border:2px solid #ff9800;position:relative;margin-bottom:1px;
+}
+.person-head::before{/* hair */
+  content:'';position:absolute;top:-4px;left:2px;right:2px;height:10px;
+  background:#5d4037;border-radius:50% 50% 0 0;
+}
+.person-head::after{/* face */
+  content:'😊';font-size:14px;position:absolute;top:6px;left:50%;transform:translateX(-50%);
+}
+.person-body{
+  width:22px;height:34px;
+  background:linear-gradient(180deg,#1565c0,#0d47a1);/* suit */
+  border-radius:4px 4px 0 0;position:relative;
+}
+.person-body::before{/* tie */
+  content:'';position:absolute;top:4px;left:50%;transform:translateX(-50%);
+  width:6px;height:16px;background:#c62828;border-radius:2px;
+}
+.person-body::after{/* shirt collar */
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:10px;height:6px;background:white;border-radius:0 0 4px 4px;
+}
+.person-legs{display:flex;gap:4px;}
+.person-leg{width:9px;height:20px;background:#37474f;border-radius:0 0 4px 4px;}
+.person-arms{position:absolute;top:4px;display:flex;justify-content:space-between;width:100%;}
+.person-arm{width:8px;height:20px;background:#1565c0;border-radius:4px;}
+.person-arm.right{transform:rotate(-15deg);transform-origin:top center;}
+.person-arm.left{transform:rotate(15deg);transform-origin:top center;}
+
+/* ── SPEECH BUBBLE ── */
+.speech{
+  position:absolute;background:white;border-radius:12px;
+  border:2px solid var(--red);padding:7px 11px;
+  font-size:11px;font-weight:700;color:var(--txt);
+  box-shadow:0 3px 12px rgba(0,0,0,.12);
+  max-width:140px;line-height:1.35;z-index:10;
+  animation:bubbleIn .4s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes bubbleIn{0%{opacity:0;transform:scale(.6);}60%{transform:scale(1.06);}100%{opacity:1;transform:scale(1);}}
+.speech::after{
+  content:'';position:absolute;bottom:-10px;left:16px;
+  border-left:8px solid transparent;border-right:8px solid transparent;
+  border-top:10px solid var(--red);
+}
+.speech.right::after{left:auto;right:16px;}
+.speech.top::after{bottom:auto;top:-10px;border-top:none;border-bottom:10px solid var(--red);}
+
+/* ── BUILDINGS ── */
+.building{
+  position:absolute;bottom:36px;
+  display:flex;flex-direction:column;align-items:center;
+}
+.bldg-body{
+  border-radius:4px 4px 0 0;position:relative;
+  display:flex;flex-direction:column;justify-content:space-evenly;
+  align-items:center;padding:6px 4px;
+}
+.bldg-windows{display:grid;grid-template-columns:1fr 1fr;gap:3px;}
+.bldg-window{width:8px;height:8px;background:rgba(255,255,255,.8);border-radius:1px;}
+.bldg-window.lit{background:#fff176;animation:windowBlink 2s ease-in-out infinite alternate;}
+@keyframes windowBlink{0%{background:#fff176;}100%{background:#ffcc02;}}
+.bldg-name{font-size:9px;font-weight:800;color:white;letter-spacing:.5px;position:absolute;bottom:4px;}
+.bldg-flag{width:16px;height:10px;position:absolute;top:-18px;left:50%;transform:translateX(-50%);}
+
+/* ── TRUCK ── */
+.truck{
+  position:absolute;bottom:36px;
+  animation:truckDrive 3s linear infinite;
+}
+@keyframes truckDrive{
+  0%{left:-80px;opacity:0;}
+  8%{opacity:1;}
+  92%{opacity:1;}
+  100%{left:calc(100% + 10px);opacity:0;}
+}
+.truck-body{position:relative;}
+.truck-cab{width:34px;height:26px;background:#f44336;border-radius:4px 4px 0 0;position:absolute;right:0;top:0;}
+.truck-cab::before{/* windshield */content:'';position:absolute;top:4px;left:4px;right:4px;height:10px;background:rgba(255,255,255,.6);border-radius:2px;}
+.truck-cargo{width:52px;height:28px;background:#1565c0;border-radius:3px;margin-bottom:0;}
+.truck-cargo::after{content:'📦';font-size:14px;position:absolute;top:6px;left:18px;}
+.truck-wheels{display:flex;gap:28px;margin-top:2px;}
+.truck-wheel{width:14px;height:14px;background:#333;border-radius:50%;border:2px solid #555;animation:wheelSpin 0.5s linear infinite;}
+@keyframes wheelSpin{100%{transform:rotate(360deg);}}
+
+/* ── DOCUMENT / INVOICE ── */
+.doc{
+  position:absolute;background:white;border:2px solid var(--bdr);
+  border-radius:6px;padding:6px 8px;
+  box-shadow:0 3px 10px rgba(0,0,0,.1);
+}
+.doc-line{height:3px;background:#e0e0e0;border-radius:2px;margin-bottom:3px;}
+.doc-line.red{background:var(--red);}
+.doc-line.short{width:60%;}
+.doc::before{content:'';position:absolute;top:-8px;right:-8px;width:16px;height:16px;background:var(--red);border-radius:50%;color:white;font-size:8px;display:flex;align-items:center;justify-content:center;}
+
+/* ── FLOATING COINS ── */
+.coin{
+  position:absolute;font-size:18px;
+  animation:coinFloat 1.5s ease-in-out infinite alternate;
+}
+@keyframes coinFloat{0%{transform:translateY(0) rotate(0deg);}100%{transform:translateY(-12px) rotate(15deg);}}
+
+/* ── DATA SHIELD ── */
+.shield{
+  position:absolute;font-size:48px;
+  animation:shieldPulse 2s ease-in-out infinite;
+}
+@keyframes shieldPulse{0%,100%{transform:scale(1);}50%{transform:scale(1.08);filter:drop-shadow(0 0 12px rgba(200,16,46,.4));}}
+
+/* ── BALANCE SCALE ── */
+.scale-arm{
+  position:absolute;top:40px;left:50%;
+  width:120px;height:4px;background:#795548;
+  transform-origin:center;
+  transform:translateX(-50%) rotate(0deg);
+  transition:transform 1s cubic-bezier(.22,1,.36,1);
+  border-radius:2px;
+}
+.scale-arm.tipping{transform:translateX(-50%) rotate(-18deg);}
+.scale-plate{
+  position:absolute;top:0;width:44px;height:6px;
+  background:#795548;border-radius:3px;
+}
+.scale-item{position:absolute;top:-32px;left:50%;transform:translateX(-50%);font-size:20px;text-align:center;}
+
+/* ── CALENDAR ── */
+.calendar{
+  position:absolute;background:white;border:2px solid var(--red);
+  border-radius:8px;padding:6px;width:64px;
+  box-shadow:0 3px 12px rgba(0,0,0,.1);
+}
+.cal-header{background:var(--red);color:white;font-size:9px;font-weight:800;text-align:center;border-radius:4px;padding:2px;margin-bottom:4px;letter-spacing:.5px;}
+.cal-day{font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;color:var(--txt);text-align:center;}
+.cal-mark{font-size:14px;text-align:center;}
+
+/* ── CHART ── */
+.chart{position:absolute;display:flex;align-items:flex-end;gap:4px;padding:6px;background:white;border:1.5px solid var(--bdr);border-radius:8px;}
+.chart-bar{width:12px;background:var(--red);border-radius:2px 2px 0 0;transition:height 1s cubic-bezier(.22,1,.36,1);}
+
+/* ── FACTORY ── */
+.factory{position:absolute;bottom:36px;}
+.factory-body{width:80px;height:50px;background:#78909c;border-radius:4px 4px 0 0;position:relative;}
+.factory-chimney{width:12px;height:28px;background:#546e7a;border-radius:3px 3px 0 0;position:absolute;top:-28px;}
+.factory-chimney::after{content:'💨';font-size:12px;position:absolute;top:-18px;left:-2px;animation:smokeRise 2s ease-in-out infinite;}
+@keyframes smokeRise{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-20px);}}
+.factory-window{position:absolute;background:#b3e5fc;width:14px;height:14px;border-radius:2px;}
+
+/* ── DEPRECIATION ARROW ── */
+.dep-arrow{position:absolute;font-size:32px;animation:depFall 2s ease-in-out infinite alternate;}
+@keyframes depFall{0%{transform:translateY(0);opacity:1;}100%{transform:translateY(14px);opacity:.5;}}
+
+/* ── GOODS PACKAGE MOVING ── */
+.goods{
+  position:absolute;bottom:80px;font-size:24px;
+  animation:goodsMove 3.5s ease-in-out infinite;
+}
+@keyframes goodsMove{
+  0%{left:20%;opacity:0;transform:scale(.8);}
+  15%{opacity:1;transform:scale(1);}
+  85%{opacity:1;}
+  100%{left:72%;opacity:0;transform:scale(.8);}
+}
+
+/* ── TYPEWRITER EFFECT on Q text ── */
+.typewriter{
+  overflow:hidden;
+  border-right:2px solid var(--red);
+  white-space:normal;
+  animation:blinkCursor .7s step-end infinite;
+}
+.typewriter.done{border-right:none;animation:none;}
+@keyframes blinkCursor{0%,100%{border-color:var(--red);}50%{border-color:transparent;}}
+
+/* ── PERSON SPEAKING ANIMATION ── */
+@keyframes personSpeak{
+  0%,100%{transform:scaleX(1);}
+  25%{transform:scaleX(1.03);}
+  75%{transform:scaleX(.98);}
+}
+.speaking{animation:personSpeak .4s ease-in-out infinite;}
+
+/* ── Q CARD slide for typewriter ── */
+.q-text-wrap{min-height:56px;}
+
+/* ── COLLAB CARDS ── */
+.collab-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.collab-card{
+  background:white;border:2px solid var(--bdr);border-radius:16px;
+  padding:16px 12px;text-align:center;cursor:pointer;
+  transition:all .2s cubic-bezier(.22,1,.36,1);
+  box-shadow:0 3px 12px var(--shd);position:relative;overflow:hidden;
+  animation:zoomIn .5s cubic-bezier(.22,1,.36,1) both;
+}
+.collab-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--gld));transition:height .2s;}
+.collab-card:active,.collab-card:hover{border-color:var(--red);transform:translateY(-3px);box-shadow:0 8px 28px rgba(200,16,46,.22);}
+.collab-card.selected{border-color:var(--red);background:var(--red-p);transform:scale(1.04);}
+.collab-card.selected::before{height:5px;}
+.green-card::before{background:linear-gradient(90deg,var(--grn),var(--blu));}
+.green-card:hover,.green-card:active{border-color:var(--grn);box-shadow:0 8px 28px rgba(45,134,83,.22);}
+.green-card.selected{border-color:var(--grn);background:var(--grn-p);}
+.cc-icon{font-size:32px;margin-bottom:8px;display:block;transition:transform .3s;}
+.collab-card:hover .cc-icon,.collab-card.selected .cc-icon{transform:scale(1.2);}
+.cc-title{font-family:'Oswald',sans-serif;font-size:14px;font-weight:700;color:var(--txt);margin-bottom:4px;letter-spacing:.3px;}
+.cc-desc{font-size:11px;color:var(--mut);line-height:1.5;}
+
+/* ── COLLAB ANIMATIONS ── */
+@keyframes handshakeAnim{0%{transform:translateY(0) rotate(-5deg) scale(1);}100%{transform:translateY(-12px) rotate(5deg) scale(1.1);}}
+@keyframes chartRise{0%{transform:translateY(4px) scale(.95);}100%{transform:translateY(-8px) scale(1.05);}}
+
+/* ── MT helpers ── */
+.mt16{margin-top:16px;}
+.mt8{margin-top:8px;}
+.mt12{margin-top:12px;}
+.tc{text-align:center;}
+
+/* ── LIVE METRICS BAR ── */
+.lm-stat{text-align:center;}
+.lm-val{font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;color:white;}
+.lm-lbl{font-size:9px;color:rgba(255,255,255,.5);font-weight:600;text-transform:uppercase;letter-spacing:.8px;}
+
+/* ── EXEC KPI GRID ── */
+.exec-kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px;}
+.exec-kpi{background:white;border-radius:14px;padding:14px 12px;border:1.5px solid var(--bdr);box-shadow:0 3px 14px var(--shd);position:relative;overflow:hidden;transition:transform .2s;}
+.exec-kpi:hover{transform:translateY(-2px);}
+.exec-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.exec-kpi.green::before{background:linear-gradient(90deg,#22c55e,#16a34a);}
+.exec-kpi.amber::before{background:linear-gradient(90deg,#f59e0b,#d97706);}
+.exec-kpi.red::before{background:linear-gradient(90deg,var(--red),#e83050);}
+.exec-kpi.blue::before{background:linear-gradient(90deg,var(--blu),#1565c0);}
+.ek-icon{font-size:22px;margin-bottom:6px;display:block;}
+.ek-val{font-family:'Oswald',sans-serif;font-size:clamp(20px,5vw,28px);font-weight:700;color:var(--txt);line-height:1;}
+.ek-lbl{font-size:10px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.8px;margin-top:3px;}
+.ek-status{display:inline-block;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;margin-top:5px;letter-spacing:.5px;}
+.ek-status.green{background:#dcfce7;color:#16a34a;}
+.ek-status.amber{background:#fef3c7;color:#d97706;}
+.ek-status.red{background:#fee2e2;color:#dc2626;}
+
+/* ── FUNNEL ── */
+.funnel-step{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.funnel-bar-wrap{flex:1;background:#f1f5f9;border-radius:20px;height:32px;overflow:hidden;position:relative;}
+.funnel-bar{height:100%;border-radius:20px;display:flex;align-items:center;padding-left:12px;font-size:11px;font-weight:700;color:white;transition:width 1s cubic-bezier(.22,1,.36,1);}
+.funnel-label{font-size:11px;font-weight:700;color:var(--txt);min-width:110px;}
+.funnel-pct{font-size:11px;font-weight:700;color:var(--mut);min-width:38px;text-align:right;}
+.funnel-conv{font-size:9px;color:#22c55e;font-weight:700;text-align:center;margin:-2px 0 4px 120px;}
+
+/* ── PERF MATRIX ── */
+.matrix-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;}
+.matrix-cell{border-radius:10px;padding:10px 8px;text-align:center;}
+.matrix-cell .mc-icon{font-size:18px;display:block;margin-bottom:3px;}
+.matrix-cell .mc-label{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.matrix-cell .mc-val{font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;}
+
+/* ── SCORE / SPEED ANALYSIS ── */
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--bdr);font-size:12px;}
+.stat-row:last-child{border-bottom:none;}
+.stat-label{color:var(--mut);font-weight:600;}
+.stat-val{font-family:'Oswald',sans-serif;font-size:16px;font-weight:700;color:var(--txt);}
+
+/* ── COLLAB INSIGHTS PANEL ── */
+.collab-score-big{text-align:center;background:linear-gradient(135deg,#fff8f8,#f5fff8);border:2px solid var(--gld);border-radius:16px;padding:18px;margin-bottom:14px;}
+.cs-score{font-family:'Oswald',sans-serif;font-size:52px;font-weight:700;background:linear-gradient(135deg,var(--red),var(--gld));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.badge-lb{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.badge-lb-row{display:flex;align-items:center;gap:8px;background:white;border:1.5px solid var(--bdr);border-radius:10px;padding:8px 12px;}
+.badge-lb-rank{font-family:'Oswald',sans-serif;font-size:14px;font-weight:700;color:var(--mut);min-width:24px;}
+.badge-lb-icon{font-size:18px;}
+.badge-lb-name{flex:1;font-size:12px;font-weight:700;color:var(--txt);}
+.badge-lb-count{font-family:'Oswald',sans-serif;font-size:16px;font-weight:700;color:var(--red);}
+.badge-lb-pct{font-size:10px;color:var(--mut);font-weight:600;}
+
+/* ── KNOWLEDGE PANEL ── */
+.q-heat-row{margin-bottom:8px;}
+.q-heat-label{font-size:10px;color:var(--mut);font-weight:700;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.q-heat-bars{display:flex;gap:3px;height:18px;}
+.q-heat-seg{border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:white;min-width:20px;}
+.q-summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+.q-summary-card{background:white;border:1.5px solid var(--bdr);border-radius:10px;padding:10px;text-align:center;}
+.q-summary-card .qsc-emoji{font-size:22px;display:block;margin-bottom:4px;}
+.q-summary-card .qsc-label{font-size:9px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.q-summary-card .qsc-val{font-size:11px;font-weight:700;color:var(--txt);margin-top:3px;line-height:1.3;}
+
+/* ── ENHANCED LEADERBOARD ── */
+.lb-row-enhanced{display:grid;grid-template-columns:36px 1fr auto auto auto;gap:6px;align-items:center;padding:10px 12px;background:white;border:1.5px solid var(--bdr);border-radius:10px;margin-bottom:6px;font-size:12px;}
+.lb-row-enhanced.r1{border-color:#f59e0b;background:linear-gradient(135deg,#fffbeb,white);}
+.lb-row-enhanced.r2{border-color:#94a3b8;background:linear-gradient(135px,#f8fafc,white);}
+.lb-row-enhanced.r3{border-color:#cd7f32;background:linear-gradient(135deg,#fdf6ee,white);}
+.lb-erank{font-family:'Oswald',sans-serif;font-size:18px;text-align:center;}
+.lb-ename{font-weight:700;color:var(--txt);}
+.lb-edept{font-size:9px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.lb-escore{font-family:'Oswald',sans-serif;font-size:16px;font-weight:700;color:var(--red);text-align:right;}
+.lb-etime{font-size:10px;color:var(--mut);text-align:right;}
+.lb-epass{font-size:14px;text-align:center;}
+
+/* ── BI CENTER ENHANCEMENTS ── */
+.bi-section-title{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--txt);margin:14px 0 8px;border-left:3px solid var(--red);padding-left:8px;}
+
+/* ── DASH TAB smaller on mobile ── */
+@media(max-width:400px){.dash-tab{font-size:10px;padding:8px 6px;min-width:0;}}
+
+/* ── TEAM RADIO BUTTONS ── */
+.team-radio-btn{display:flex;align-items:center;gap:6px;background:white;border:2px solid var(--bdr);border-radius:10px;padding:10px 16px;cursor:pointer;font-size:13px;font-weight:700;color:var(--txt);transition:all .2s;flex:1;justify-content:center;}
+.team-radio-btn input{display:none;}
+.team-radio-btn:has(input:checked){background:var(--red);color:white;border-color:var(--red);}
+.team-radio-btn span{pointer-events:none;}
+
+/* ── STAR RATING ── */
+.star-btn{font-size:36px;cursor:pointer;transition:transform .15s,filter .15s;filter:grayscale(60%);}
+.star-btn.lit{filter:grayscale(0%) drop-shadow(0 0 6px rgba(232,146,10,.6));transform:scale(1.18);}
+.star-btn:hover{transform:scale(1.25);filter:grayscale(0%);}
+</style>
+</head>
+<body>
+
+<!-- ─── INTRO OVERLAY ─── -->
+<div id="introOverlay">
+  <div class="intro-particles" id="introParticles"></div>
+  <div class="intro-badge" id="introBadge">ATR × FP&amp;A Collaboration</div>
+  <div class="intro-icon-big" id="introIcon">🏆</div>
+  <div class="intro-title" id="introTitle">Save the Month-End Close</div>
+  <div class="intro-cd" id="introCD"></div>
+  <div class="intro-go" id="introGo" style="display:none">GO!</div>
+</div>
+
+<!-- ─── GAME FLASH ─── -->
+<div id="gameFlash"></div>
+
+<!-- ─── CLUE TOAST ─── -->
+<div id="clueToast">
+  <span class="ct-icon" id="ctIcon">🔍</span>
+  <div class="ct-title">CLUE COLLECTED!</div>
+  <div class="ct-sub">Record recovered from the Finance Bot</div>
+  <div class="ct-count" id="ctCount">1/10 recovered</div>
+</div>
+
+<!-- ─── HUD ─── -->
+<div id="hud">
+  <div class="hc"><span class="hs">🪙 <span id="hudScore">0</span>/100</span></div>
+  <div class="hc"><span class="ht" id="hudT">⏱ 3:00</span></div>
+  <div class="hc"><span style="color:var(--mut);font-weight:700;" id="hudP">—</span></div>
+  <div class="hbar"><div class="hbar-fill" id="hudFill" style="width:0%"></div></div>
+</div>
+
+<!-- ══════════ WELCOME ══════════ -->
+<div class="screen active" id="welcomeScreen">
+  <!-- Floating food -->
+  <div class="food-img" style="left:-2%;top:6%;animation-delay:0s;animation-duration:8s;"><span class="fe" style="font-size:clamp(78px,15vw,126px);">🍅</span></div>
+  <div class="food-img" style="right:-1%;top:4%;animation-delay:1.4s;animation-duration:10s;"><span class="fe" style="font-size:clamp(70px,13vw,114px);">🫑</span></div>
+  <div class="food-bottle" style="left:0%;top:55%;animation-delay:1s;animation-duration:10s;"><span class="fe" style="font-size:clamp(72px,13vw,116px);">🍶</span></div>
+  <div class="food-bottle" style="right:0%;top:52%;animation-delay:3.2s;animation-duration:11s;"><span class="fe" style="font-size:clamp(68px,12vw,110px);">🍶</span></div>
+  <div class="food-img" style="left:0%;bottom:18%;animation-delay:3s;animation-duration:7.5s;"><span class="fe" style="font-size:clamp(58px,11vw,92px);">🫘</span></div>
+  <div class="food-img" style="right:0%;bottom:16%;animation-delay:1.8s;animation-duration:9.5s;"><span class="fe" style="font-size:clamp(62px,11vw,98px);">🌶️</span></div>
+
+  <div class="hero-banner" style="padding:28px 22px;max-width:520px;">
+    <span class="hb-emoji" style="font-size:clamp(40px,9vw,64px);">🏦💥🤖</span>
+    <div class="hb-title" style="font-size:clamp(20px,5vw,28px);letter-spacing:1.5px;margin-bottom:10px;">ATR × FP&amp;A Collaboration</div>
+    <div class="hb-main" style="font-size:clamp(22px,5.5vw,36px);font-weight:900;line-height:1.2;margin-bottom:14px;">"Can You Survive<br>Month-End Close?"</div>
+    <div class="hb-sub" style="font-size:clamp(13px,2.8vw,16px);">
+      A Finance Bot has scrambled the ATR records.<br>
+      Recover all 10 clues and save the Kraft Heinz Finance Team!<br><br>
+      <strong style="font-size:clamp(14px,3vw,17px);">Pass and earn Finance Hero status.</strong><br>
+      Miss the mark? No worries — every hero starts somewhere 😄
+    </div>
+    <!-- Live player count -->
+    <div id="livePlayerBadge" style="margin-top:14px;display:inline-flex;align-items:center;gap:6px;background:rgba(45,134,83,.12);border:1.5px solid rgba(45,134,83,.3);border-radius:20px;padding:6px 16px;font-size:13px;font-weight:700;color:#2d8653;">
+      <span style="width:8px;height:8px;background:#2d8653;border-radius:50%;animation:pulse .8s infinite;display:inline-block;"></span>
+      <span id="liveCount">0 players have played today</span>
+    </div>
+  </div>
+
+  <div class="card w100 mw500" style="position:relative;z-index:1;">
+    <div style="margin-bottom:14px;">
+      <label class="fl">Your Name *</label>
+      <input class="fi" type="text" id="nameInput" placeholder="e.g. Priya Sharma" maxlength="36">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="fl">Your Team</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <label class="team-radio-btn"><input type="radio" name="teamRadio" value="FP&A" onchange="handleTeamRadio(this)"><span>📊 FP&amp;A</span></label>
+        <label class="team-radio-btn"><input type="radio" name="teamRadio" value="Internal Control" onchange="handleTeamRadio(this)"><span>🔍 Internal Control</span></label>
+      </div>
+    </div>
+    <div style="margin-bottom:14px;">
+      <label class="fl">Your Department</label>
+      <input class="fi" type="text" id="deptInput" placeholder="e.g. Commercial Finance, Supply Chain..." maxlength="48">
+    </div>
+    <div class="rules-box">
+      <ul>
+        <li><span class="ri">🎮</span>10 questions · 10 pts each · max score 100</li>
+        <li><span class="ri">⏱</span>3 minutes total — race against the clock!</li>
+        <li><span class="ri">🔍</span>Each correct answer recovers a hidden clue</li>
+        <li><span class="ri">🏆</span>Pass mark: 80% (80 points or above)</li>
+      </ul>
+    </div>
+    <button class="btn btn-red mt16" onclick="startGame()">🚀 Begin Mission</button>
+    <button class="btn btn-out mt8" style="font-size:13px;" onclick="showScreen('adminLoginScreen')">🔐 Admin Access</button>
+  </div>
+  <p class="tm mt12 tc" style="position:relative;z-index:1;">Kraft Heinz · ATR × FP&amp;A Collaboration</p>
+</div>
+
+<!-- ══════════ GAME ══════════ -->
+<div class="screen" id="gameScreen">
+  <!-- Contextual food decos change per question via JS -->
+  <div id="g-deco-l" class="food-img" style="left:0%;top:22%;opacity:.15;"><span class="fe" style="font-size:80px;" id="g-deco-l-fe">🍅</span></div>
+  <div id="g-deco-r" class="food-bottle" style="right:0%;bottom:18%;opacity:.14;"><span class="fe" style="font-size:76px;" id="g-deco-r-fe">🍶</span></div>
+
+  <!-- Progress -->
+  <div class="prog-wrap" style="position:relative;z-index:1;">
+    <div class="prog-header">
+      <span class="prog-label">🔑 Clues Recovered</span>
+      <span class="prog-count" id="progCount">0 / 10</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-wrap" style="position:relative;z-index:1;">
+    <div class="timer-label"><span>⏱ TIME REMAINING</span><span id="timerText">2:00</span></div>
+    <div class="timer-track"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
+  </div>
+
+  <!-- ANIMATED SCENE STAGE -->
+  <div id="sceneStage" style="position:relative;z-index:1;width:100%;max-width:580px;"></div>
+
+  <!-- Question card -->
+  <div class="q-card" id="qCard" style="position:relative;z-index:1;">
+    <div class="q-num" id="qNum">CLUE 1 OF 10</div>
+    <div class="q-text" id="qText">Loading...</div>
+  </div>
+
+  <!-- Options -->
+  <div class="opts" id="qOpts" style="position:relative;z-index:1;"></div>
+
+  <!-- Action row -->
+  <div class="action-row" style="position:relative;z-index:1;">
+    <button class="btn-skip" onclick="skipQ()">⏭ Skip</button>
+    <button class="btn btn-gld" id="confirmBtn" style="max-width:240px;display:none;" onclick="confirmQ()">🔍 Confirm</button>
+  </div>
+</div>
+
+<!-- ══════════ RESULTS ══════════ -->
+<div class="screen" id="resultsScreen">
+  <div class="res-card mt16" style="position:relative;z-index:1;">
+    <span class="trophy-anim trophy-entry" id="resTrophy">🏆</span>
+    <div id="resRank" class="res-rank rank-entry pass">Finance Hero</div>
+    <div id="resHumor" class="humor-box pass humor-entry"></div>
+    <div class="res-big score-entry" id="resScore">0</div>
+    <div class="res-pct score-entry" id="resPct" style="animation-delay:1.3s">0%</div>
+    <div class="res-grid grid-entry" style="animation-delay:1.5s">
+      <div class="rs"><div class="rl">Agent</div><div class="rv" id="rName">—</div></div>
+      <div class="rs"><div class="rl">Clues Found</div><div class="rv" id="rClues" style="color:var(--gld)">—</div></div>
+      <div class="rs"><div class="rl">Time Taken</div><div class="rv" id="rTime" style="color:var(--grn)">—</div></div>
+      <div class="rs"><div class="rl">Skipped</div><div class="rv" id="rSkip" style="color:var(--mut)">—</div></div>
+    </div>
+    <div class="grid-entry" style="animation-delay:1.7s;">
+      <div class="save-status" id="saveStatus">
+        <div class="save-dot saving" id="saveDot"></div>
+        <span id="saveMsg">Saving your result to the leaderboard...</span>
+      </div>
+    </div>
+    <div class="sep grid-entry" style="animation-delay:1.8s;"></div>
+    <div class="grid-entry" style="animation-delay:1.9s;">
+      <button class="btn btn-red" onclick="goToCapabilityQ()" style="margin-bottom:8px;">🎯 Continue to Mission Debrief</button>
+      <button class="btn btn-out" onclick="showScreen('welcomeScreen')">🔄 Play Again</button>
+    </div>
+    <p class="tm mt8 tc">Kraft Heinz · ATR × FP&amp;A Collaboration</p>
+  </div>
+</div>
+
+<!-- ══════════ CAPABILITY QUESTION ══════════ -->
+<div class="screen" id="capabilityScreen" style="background:linear-gradient(160deg,#fff8f8 0%,#fff 60%,#f0faff 100%);justify-content:center;">
+  <div style="position:relative;z-index:1;text-align:center;margin-bottom:10px;">
+    <span style="font-size:48px;display:inline-block;animation:shieldPulse 2s ease-in-out infinite;">⭐</span>
+  </div>
+  <div class="hero-banner" style="max-width:520px;position:relative;z-index:1;">
+    <div class="hb-title" style="color:var(--red);">QUICK QUESTION</div>
+    <div class="hb-main" style="font-size:clamp(16px,4vw,22px);">Which ATR capability impressed you most today?</div>
+    <div class="hb-sub">One tap — then straight to your Mission Debrief.</div>
+  </div>
+  <div class="card" style="max-width:520px;position:relative;z-index:1;">
+    <div class="collab-grid" id="capGrid">
+      <div class="collab-card" onclick="selectCapability(this,'Commercial Accounting & Product Costing')"><div class="cc-icon">💰</div><div class="cc-title">Commercial Accounting &amp; Product Costing</div></div>
+      <div class="collab-card" onclick="selectCapability(this,'Data Assurance, Blackline, QA & Projects')"><div class="cc-icon">🔍</div><div class="cc-title">Data Assurance, Blackline, QA &amp; Projects</div></div>
+      <div class="collab-card" onclick="selectCapability(this,'Fixed Assets, Intercompany, Cash & Bank')"><div class="cc-icon">🏦</div><div class="cc-title">Fixed Assets, Intercompany, Cash &amp; Bank</div></div>
+      <div class="collab-card" onclick="selectCapability(this,'GA Reporting & Payroll')"><div class="cc-icon">📋</div><div class="cc-title">GA Reporting &amp; Payroll</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MISSION DEBRIEF ══════════ -->
+<!-- ══════════ FINANCE ALLIANCE CHECKPOINT ══════════ -->
+<div class="screen" id="allianceCheckpointScreen" style="background:radial-gradient(ellipse at 85% 90%,rgba(45,134,83,.09) 0%,transparent 45%),radial-gradient(ellipse at 15% 10%,rgba(200,16,46,.08) 0%,transparent 45%),linear-gradient(160deg,#f5fff8 0%,#fff 50%,#fff8f8 100%);">
+
+  <div class="food-img" style="left:-2%;top:8%;opacity:.16;"><span class="fe" style="font-size:90px;">🫘</span></div>
+  <div class="food-bottle" style="right:0%;top:5%;opacity:.14;"><span class="fe" style="font-size:82px;">🍶</span></div>
+  <div class="food-img" style="right:0%;bottom:20%;opacity:.13;"><span class="fe" style="font-size:78px;">🌶️</span></div>
+
+  <div style="position:relative;z-index:1;text-align:center;margin-bottom:6px;margin-top:8px;">
+    <span style="font-size:50px;display:inline-block;animation:shieldPulse 2s ease-in-out infinite;">🎯</span>
+    <span style="font-size:32px;display:inline-block;animation:coinFloat 2s .5s ease-in-out infinite alternate;margin-left:8px;">📡</span>
+  </div>
+
+  <div class="hero-banner" style="max-width:520px;position:relative;z-index:1;">
+    <div class="hb-title" style="color:var(--grn);">🎯 FINANCE ALLIANCE CHECKPOINT</div>
+    <div class="hb-main" style="font-size:clamp(18px,4.5vw,24px);">Complete the sentence...</div>
+    <div class="hb-sub">After today's session, <strong>I feel...</strong></div>
+  </div>
+
+  <div class="card" style="max-width:520px;position:relative;z-index:1;">
+    <div style="font-family:'Oswald',sans-serif;font-size:clamp(20px,5vw,28px);font-weight:700;color:var(--txt);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px;text-align:center;line-height:1.2;">Choose What<br><span style="color:var(--grn);">Resonates Most With You</span></div>
+    <div class="collab-grid" id="feelingGrid">
+      <div class="collab-card green-card" onclick="selectFeeling(this,'More Informed')">
+        <div class="cc-icon">📚</div>
+        <div class="cc-title">More Informed</div>
+        <div class="cc-desc">I learned something new.</div>
+      </div>
+      <div class="collab-card green-card" onclick="selectFeeling(this,'More Curious')">
+        <div class="cc-icon">💡</div>
+        <div class="cc-title">More Curious</div>
+        <div class="cc-desc">I want to know more.</div>
+      </div>
+      <div class="collab-card green-card" onclick="selectFeeling(this,'More Connected')">
+        <div class="cc-icon">🤝</div>
+        <div class="cc-title">More Connected</div>
+        <div class="cc-desc">I better understand how ATR and FP&amp;A work together.</div>
+      </div>
+      <div class="collab-card green-card" onclick="selectFeeling(this,'Ready To Collaborate')">
+        <div class="cc-icon">🚀</div>
+        <div class="cc-title">Ready To Collaborate</div>
+        <div class="cc-desc">I'm ready for future partnerships.</div>
+      </div>
+    </div>
+    <div id="feedbackTransmitted" style="display:none;text-align:center;margin-top:14px;font-size:15px;font-weight:700;color:var(--blu);animation:zoomIn .4s cubic-bezier(.22,1,.36,1);">📡 Feedback transmitted to Finance HQ</div>
+
+    <!-- STAR RATING + SUGGESTION BOX -->
+    <div id="starFeedbackBox" style="display:none;margin-top:18px;animation:zoomIn .5s cubic-bezier(.22,1,.36,1);">
+      <div style="background:linear-gradient(135deg,#fffbf0,#fff);border:2px solid rgba(232,146,10,.3);border-radius:16px;padding:18px 16px;">
+        <div style="font-family:'Oswald',sans-serif;font-size:clamp(16px,4vw,20px);font-weight:700;color:var(--txt);text-align:center;margin-bottom:4px;">Rate Today's Session</div>
+        <div style="font-size:12px;color:var(--mut);text-align:center;margin-bottom:14px;">How would you rate the ATR × FP&amp;A Collaboration Day?</div>
+
+        <!-- Stars -->
+        <div style="display:flex;justify-content:center;gap:8px;margin-bottom:16px;" id="starRow">
+          <span class="star-btn" data-val="1" onclick="setRating(1)">⭐</span>
+          <span class="star-btn" data-val="2" onclick="setRating(2)">⭐</span>
+          <span class="star-btn" data-val="3" onclick="setRating(3)">⭐</span>
+          <span class="star-btn" data-val="4" onclick="setRating(4)">⭐</span>
+          <span class="star-btn" data-val="5" onclick="setRating(5)">⭐</span>
+        </div>
+        <div id="starLabel" style="text-align:center;font-size:13px;font-weight:700;color:var(--gld);margin-bottom:14px;min-height:18px;"></div>
+
+        <!-- Suggestion box -->
+        <div style="font-family:'Oswald',sans-serif;font-size:14px;font-weight:700;color:var(--txt);margin-bottom:8px;">💬 Any Suggestions?</div>
+        <textarea id="suggestionInput" placeholder="Share your thoughts — what could we improve? What did you love?" style="width:100%;min-height:80px;border:1.5px solid var(--bdr);border-radius:10px;padding:10px 12px;font-size:13px;font-family:inherit;resize:vertical;box-sizing:border-box;background:#fafafa;color:var(--txt);outline:none;transition:border-color .2s;" onfocus="this.style.borderColor='var(--gld)'" onblur="this.style.borderColor='var(--bdr)'"></textarea>
+      </div>
+    </div>
+
+    <button class="btn btn-gld mt16" id="feelingNextBtn" style="display:none;" onclick="saveFeedbackAndContinue()">🎉 View Your Alliance Card →</button>
+  </div>
+
+  <p class="tm mt12 tc" style="position:relative;z-index:1;">Kraft Heinz ATR × FP&amp;A Collaboration Day</p>
+</div>
+
+<!-- ══════════ FINANCE ALLIANCE STRENGTHENED ══════════ -->
+<div class="screen" id="finaleScreen" style="background:radial-gradient(ellipse at 50% 0%,rgba(200,16,46,.15) 0%,transparent 55%),radial-gradient(ellipse at 50% 100%,rgba(45,134,83,.10) 0%,transparent 50%),linear-gradient(160deg,#fff 0%,#fff8f8 50%,#f5fff8 100%);">
+
+  <div class="food-img" style="left:-2%;top:6%;opacity:.14;"><span class="fe" style="font-size:88px;">🍅</span></div>
+  <div class="food-img" style="right:-1%;top:5%;opacity:.13;"><span class="fe" style="font-size:80px;">🫑</span></div>
+  <div class="food-bottle" style="left:0%;bottom:20%;opacity:.12;"><span class="fe" style="font-size:76px;">🍶</span></div>
+  <div class="food-bottle" style="right:0%;bottom:18%;opacity:.12;"><span class="fe" style="font-size:72px;">🌶️</span></div>
+
+  <div style="position:relative;z-index:1;text-align:center;margin-bottom:6px;margin-top:8px;">
+    <span style="font-size:60px;display:inline-block;animation:shieldPulse 1.5s ease-in-out infinite;">🎉</span>
+  </div>
+
+  <div class="hero-banner" style="max-width:520px;position:relative;z-index:1;border-color:var(--gld);box-shadow:0 10px 36px rgba(232,146,10,.22);">
+    <div style="position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--red),var(--gld),var(--grn));"></div>
+    <div class="hb-title" style="color:var(--gld);">🎉 FINANCE ALLIANCE STRENGTHENED</div>
+    <div style="background:linear-gradient(135deg,#fff9ee,#fff);border:1.5px solid rgba(232,146,10,.3);border-radius:14px;padding:16px;margin:14px 0;">
+      <div style="font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:8px;">Agent Profile</div>
+      <div style="font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;color:var(--txt);" id="finaleName">—</div>
+      <div style="display:flex;gap:12px;justify-content:center;margin-top:10px;flex-wrap:wrap;">
+        <div style="background:rgba(200,16,46,.08);border:1.5px solid rgba(200,16,46,.2);border-radius:10px;padding:8px 14px;">
+          <div style="font-size:10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:1px;">Game Score</div>
+          <div style="font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;color:var(--red);" id="finaleScore">—</div>
+        </div>
+        <div style="background:rgba(232,146,10,.08);border:1.5px solid rgba(232,146,10,.3);border-radius:10px;padding:8px 14px;">
+          <div style="font-size:10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:1px;">Badge</div>
+          <div style="font-size:18px;" id="finaleBadgeIcon">—</div>
+          <div style="font-size:11px;font-weight:700;color:var(--gld);" id="finaleBadge">—</div>
+        </div>
+        <div style="background:rgba(45,134,83,.08);border:1.5px solid rgba(45,134,83,.2);border-radius:10px;padding:8px 14px;">
+          <div style="font-size:10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:1px;">Feeling</div>
+          <div style="font-size:18px;" id="finaleFeelingIcon">—</div>
+          <div style="font-size:11px;font-weight:700;color:var(--grn);" id="finaleFeeling">—</div>
+        </div>
+      </div>
+    </div>
+    <div class="hb-sub">Thank you for participating in the<br><strong>ATR × FP&amp;A Collaboration Day</strong>.</div>
+    <div id="randomMessage" style="margin-top:14px;background:linear-gradient(135deg,rgba(200,16,46,.06),rgba(45,134,83,.06));border:1.5px solid var(--bdr);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600;color:var(--txt);font-style:italic;line-height:1.55;"></div>
+  </div>
+
+  <div style="max-width:520px;width:100%;position:relative;z-index:1;">
+    <!-- Download status toast -->
+    <div id="downloadToast" style="display:none;background:linear-gradient(135deg,#f0fdf4,#fff);border:2px solid #22c55e;border-radius:12px;padding:12px 16px;margin-bottom:10px;text-align:center;animation:zoomIn .4s cubic-bezier(.22,1,.36,1);">
+      <div style="font-size:18px;margin-bottom:2px;">✅</div>
+      <div style="font-size:13px;font-weight:700;color:#16a34a;">Results saved!</div>
+      <div style="font-size:11px;color:#64748b;margin-top:2px;" id="downloadFileName">Your CSV has been downloaded.</div>
+    </div>
+    <div id="downloadFallback" style="display:none;background:linear-gradient(135deg,#fff8f0,#fff);border:2px solid #f97316;border-radius:12px;padding:12px 16px;margin-bottom:10px;text-align:center;">
+      <div style="font-size:13px;font-weight:700;color:#ea580c;margin-bottom:6px;">📥 Save Your Results</div>
+      <div style="font-size:11px;color:#64748b;margin-bottom:8px;">Tap below to download your session CSV</div>
+      <button class="btn btn-out" style="font-size:12px;padding:8px 16px;" onclick="autoDownloadSessionCSV()">⬇️ Download CSV</button>
+    </div>
+    <button class="btn btn-red mt8" onclick="showScreen('welcomeScreen')">🏠 Return Home</button>
+  </div>
+  <p class="tm mt12 tc" style="position:relative;z-index:1;">Kraft Heinz ATR × FP&amp;A Collaboration Day</p>
+</div>
+
+<!-- ══════════ ADMIN LOGIN ══════════ -->
+<div class="screen" id="adminLoginScreen" style="background:linear-gradient(135deg,#1a0a0a,#2d0d0d);justify-content:center;">
+  <div class="admin-card">
+    <span style="font-size:52px;display:block;margin-bottom:12px;">🔐</span>
+    <div style="font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;color:white;margin-bottom:4px;">Admin Access</div>
+    <div style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:20px;">ATR Finance Team only</div>
+    <input class="admin-input" type="password" id="adminPwd" placeholder="Enter Password" maxlength="20">
+    <div class="admin-err" id="adminErr">❌ Incorrect password</div>
+    <button class="btn btn-red" onclick="adminLogin()">🔓 Login</button>
+    <button class="btn btn-out mt8" style="color:rgba(255,255,255,.4);border-color:rgba(255,255,255,.15);" onclick="showScreen('welcomeScreen')">← Back</button>
+    <p style="font-size:11px;color:rgba(255,255,255,.2);margin-top:14px;">Password: ATR2026</p>
+  </div>
+</div>
+
+<!-- ══════════ ADMIN DASHBOARD ══════════ -->
+<div class="screen" id="dashScreen">
+  <div class="dash-hdr">
+    <h2>🔐 ATR × FP&A Admin Dashboard</h2>
+    <p>Kraft Heinz · ATR × FP&amp;A Collaboration</p>
+  </div>
+
+  <div class="github-status" id="ghStatus">
+    <strong>📂 GitHub CSV Storage:</strong> Configure GITHUB_CONFIG in the HTML to enable automatic cloud saves. Until configured, results are stored locally and can be exported below.
+  </div>
+
+  <div class="export-bar">
+    <span>📥 Export all results as CSV</span>
+    <button class="export-btn" onclick="exportAllCSV()">⬇ Download CSV</button>
+  </div>
+
+  <!-- LIVE METRICS BAR -->
+  <div id="liveMetricsBar" style="width:100%;max-width:720px;background:linear-gradient(135deg,#1a2a35,#2d3d4a);border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:6px;"><span style="width:8px;height:8px;background:#22c55e;border-radius:50%;display:inline-block;animation:pulse .8s infinite;"></span><span style="color:rgba(255,255,255,.6);font-size:10px;font-weight:700;letter-spacing:1px;">LIVE EVENT</span></div>
+    <div class="lm-stat"><div class="lm-val" id="lm-players">0</div><div class="lm-lbl">Players</div></div>
+    <div class="lm-stat"><div class="lm-val" id="lm-completed">0</div><div class="lm-lbl">Completed</div></div>
+    <div class="lm-stat"><div class="lm-val" id="lm-passed">0%</div><div class="lm-lbl">Pass Rate</div></div>
+    <div class="lm-stat"><div class="lm-val" id="lm-avg">0</div><div class="lm-lbl">Avg Score</div></div>
+    <div class="lm-stat"><div class="lm-val" id="lm-time">—</div><div class="lm-lbl">Avg Time</div></div>
+    <div style="color:rgba(255,255,255,.3);font-size:9px;">↻ auto-refresh 10s</div>
+  </div>
+
+  <div class="dash-nav" id="dashNav">
+    <div class="dash-tab active" onclick="switchTab('exec')">📋 Executive</div>
+    <div class="dash-tab" onclick="switchTab('analytics')">📊 Players</div>
+    <div class="dash-tab" onclick="switchTab('collab')">🤝 Collab</div>
+    <div class="dash-tab" onclick="switchTab('knowledge')">🧠 Knowledge</div>
+    <div class="dash-tab" onclick="switchTab('leaderboard')">🏆 Leaders</div>
+    <div class="dash-tab" onclick="switchTab('powerbi')">📈 BI Center</div>
+  </div>
+
+  <!-- TAB 1: EXECUTIVE SUMMARY -->
+  <div class="dash-panel active" id="panel-exec">
+    <div class="exec-kpi-grid" id="execKpiGrid"></div>
+    <div class="pbi-chart" style="margin-top:4px;">
+      <div class="pbi-chart-title">📐 Participation Funnel</div>
+      <div id="funnelChart"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: PLAYER ANALYTICS -->
+  <div class="dash-panel" id="panel-analytics">
+    <div class="dash-grid" id="dashGrid"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+      <div class="pbi-chart"><div class="pbi-chart-title">🏢 Department</div><div class="bar-chart" id="deptChart"></div></div>
+      <div class="pbi-chart"><div class="pbi-chart-title">📊 Score Analysis</div><div id="scoreAnalysis"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+      <div class="pbi-chart"><div class="pbi-chart-title">⚡ Speed Analysis</div><div id="speedAnalysis"></div></div>
+      <div class="pbi-chart"><div class="pbi-chart-title">🎯 Performance Matrix</div><div id="perfMatrix"></div></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: COLLABORATION INSIGHTS -->
+  <div class="dash-panel" id="panel-collab">
+    <div id="collabInsightsPanel"></div>
+  </div>
+
+  <!-- TAB 4: KNOWLEDGE INSIGHTS -->
+  <div class="dash-panel" id="panel-knowledge">
+    <div class="pbi-chart">
+      <div class="pbi-chart-title">⚠️ Note: Question-level data based on aggregate clue recovery patterns</div>
+      <div id="knowledgePanel"></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: LEADERBOARD -->
+  <div class="dash-panel" id="panel-leaderboard">
+    <div class="lb-title">🏆 Top Performers — Score · Speed · Department</div>
+    <div id="lbRows"></div>
+  </div>
+
+  <!-- TAB 6: POWER BI EXPERIENCE CENTER -->
+  <div class="dash-panel" id="panel-powerbi">
+    <div class="pbi-header">
+      <div class="pbi-logo">📊</div>
+      <div class="pbi-title-area">
+        <h3>Finance Intelligence Center</h3>
+        <p>ATR × FP&A · Live Analytics</p>
+        <div class="pbi-live">● Live</div>
+      </div>
+    </div>
+    <div class="pbi-kpi-row" id="pbiKpis"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div class="pbi-chart"><div class="pbi-chart-title">📊 Score Distribution</div><div class="bar-chart" id="pbiScoreChart"></div></div>
+      <div class="pbi-chart"><div class="pbi-chart-title">⏱ Completion Time</div><div class="bar-chart" id="pbiTimeChart"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+      <div class="pbi-chart"><div class="pbi-chart-title">🏢 Department Mix</div><div class="bar-chart" id="pbiDeptChart"></div></div>
+      <div class="pbi-chart"><div class="pbi-chart-title">🏆 Badge Distribution</div><div class="bar-chart" id="pbiBadgeChart"></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+      <div class="pbi-chart"><div class="pbi-chart-title">💬 Feeling Distribution</div><div class="bar-chart" id="pbiFeelingChart"></div></div>
+      <div class="pbi-chart"><div class="pbi-chart-title">⭐ ATR Capability Votes</div><div class="bar-chart" id="pbiCapChart"></div></div>
+    </div>
+    <p style="font-size:10px;color:var(--mut);text-align:center;margin-top:12px;">Connect Power BI → Get Data → Web → paste your GitHub raw CSV URL</p>
+  </div>
+
+  <div style="display:flex;gap:10px;width:100%;max-width:720px;flex-wrap:wrap;margin-top:16px;margin-bottom:20px;">
+    <button class="btn btn-red" style="flex:1" onclick="showScreen('welcomeScreen')">← Back to Game</button>
+    <button class="btn btn-out" style="flex:1" onclick="showScreen('adminLoginScreen')">🔒 Logout</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  GITHUB CONFIG — FILL THIS IN
+//  1. Create a GitHub repo (e.g. "kh-atr-results")
+//  2. Generate a Personal Access Token with repo write scope
+//     github.com → Settings → Developer Settings → PAT → Generate
+//  3. Paste your details below
+// ══════════════════════════════════════════
+const GITHUB_CONFIG = {
+  enabled: false,           // set to true once you fill in below
+  owner:  'YOUR_GITHUB_USERNAME',
+  repo:   'kh-atr-results',
+  file:   'results.csv',
+  branch: 'main',
+  token:  'ghp_YOUR_PERSONAL_ACCESS_TOKEN',
+};
+// ══════════════════════════════════════════
+
+const ADMIN_PWD = 'ATR2026';
+const TOTAL_TIME = 180; // 3 minutes in seconds
+
+// ── FULL QUESTION BANK — shuffled each game, 10 picked per session ──
+const QUESTION_BANK = [
+
+  // ── DATA ASSURANCE ──
+  {
+    q: 'What is the main purpose of the Data Assurance team in ATR?',
+    opts: ['To create marketing plans','To ensure financial and master data is accurate and reliable','To manage office seating','To approve leave requests'],
+    correct: 1,
+    illust: '🛡️📋✅🔍',
+    bg: ['🛡️','📋'],
+    anim: 'shieldPulse',
+  },
+  {
+    q: 'Finance master data is created first in which system?',
+    opts: ['SAP ECC (Catalyst / Keystone)','Blackline','SAP MDG (Master Data Governance)','SAP GFIN'],
+    correct: 2,
+    illust: '💻🗄️⚙️📊',
+    bg: ['💻','🗄️'],
+    anim: 'chartRise',
+  },
+  {
+    q: 'Why does Data Assurance matter to the business?',
+    opts: ['It helps keep reports and processes correct','It increases meeting time','It changes product pricing daily','It replaces all finance teams'],
+    correct: 0,
+    illust: '✅📊🏢💡',
+    bg: ['✅','📊'],
+    anim: 'zoomIn',
+  },
+
+  // ── GA REPORTING & PAYROLL ──
+  {
+    q: 'What is the first step in the GL month-end closing process?',
+    opts: ['Posting all accruals and adjustments','Preparing the income statement','Clearing open items in accounts payable','Running payroll reports'],
+    correct: 0,
+    illust: '📅🗓️✏️📋',
+    bg: ['📅','🗓️'],
+    anim: 'coinFloat',
+  },
+  {
+    q: 'What is the primary purpose of a Balance Sheet account reconciliation?',
+    opts: ['To increase revenue recognition','To confirm the GL ending balance is supported / explained by valid documentation','To forecast next quarter\'s sales','To perform Bank Reconciliation'],
+    correct: 1,
+    illust: '⚖️📋🏦✔️',
+    bg: ['⚖️','📋'],
+    anim: 'shieldPulse',
+  },
+  {
+    q: 'Payroll Accounting starts:',
+    opts: ['At time of preparation of payslips','During salary payment','After payroll run is processed in system','Once employee resigned'],
+    correct: 2,
+    illust: '💰👥💳🏦',
+    bg: ['💰','👥'],
+    anim: 'handshakeAnim',
+  },
+
+  // ── PRODUCT COSTING ──
+  {
+    q: 'The main skills required for Product Costing are:',
+    opts: ['Cost Accounting','Financial Accounting','Analytical Skills','All the above'],
+    correct: 3,
+    illust: '💰📊🧮🏭',
+    bg: ['💰','🧮'],
+    anim: 'chartRise',
+  },
+  {
+    q: 'How many entities does the GCC Product Costing team support?',
+    opts: ['10','7','8','6'],
+    correct: 1,
+    illust: '🌍🏢🔢📍',
+    bg: ['🌍','🏢'],
+    anim: 'coinFloat',
+  },
+  {
+    q: 'Approx. amount of total purchase requisitions handled on a yearly basis?',
+    opts: ['300 million','700 million','800 million','1 billion'],
+    correct: 2,
+    illust: '💵📦🛒📈',
+    bg: ['💵','📦'],
+    anim: 'chartRise',
+  },
+  {
+    q: 'Name of the application used to process purchase requisitions:',
+    opts: ['SAP','ARIBA','GFIN','Blackline'],
+    correct: 1,
+    illust: '💻🖥️📲⚙️',
+    bg: ['💻','⚙️'],
+    anim: 'zoomIn',
+  },
+
+  // ── CASH & BANK ──
+  {
+    q: 'How many bank accounts are handled by the ATR Cash & Bank Team?',
+    opts: ['100+','200+','500+','1000+'],
+    correct: 1,
+    illust: '🏦💳📊🌐',
+    bg: ['🏦','💳'],
+    anim: 'coinFloat',
+  },
+  {
+    q: 'Bank statements interface happens in GFIN through:',
+    opts: ['Kyriba','EES','EBS','GCS'],
+    correct: 0,
+    illust: '🏦🔗💻📡',
+    bg: ['🏦','📡'],
+    anim: 'shieldPulse',
+  },
+
+  // ── INTERCOMPANY ──
+  {
+    q: 'If one company code sells goods to another within the same organization, which team supports that accounting?',
+    opts: ['Cash and Bank','Intercompany','Fixed Assets','Commercial Accounting'],
+    correct: 1,
+    illust: '🏢↔️🏢🤝',
+    bg: ['🏢','🤝'],
+    anim: 'handshakeAnim',
+  },
+  {
+    q: 'What is GIT? (Full form of GIT)',
+    opts: ['General Inter Transaction','Goods in Transit','Generating Invoice Transaction','Global Intra Transaction'],
+    correct: 1,
+    illust: '🚚📦🌐🔄',
+    bg: ['🚚','📦'],
+    anim: 'coinFloat',
+  },
+  {
+    q: 'What is the minimum threshold limit to book IC accrual entries during month end?',
+    opts: ['$25,000','$50,000','No limit','$100,000'],
+    correct: 1,
+    illust: '💵📋🎯⚖️',
+    bg: ['💵','📋'],
+    anim: 'chartRise',
+  },
+  {
+    q: 'What is the deadline to load IIR into Blackline?',
+    opts: ['WD-1','WD5','WD1','WD-3'],
+    correct: 3,
+    illust: '📅⏰📋🔔',
+    bg: ['📅','⏰'],
+    anim: 'shieldPulse',
+  },
+  {
+    q: 'IC JE\'s can be posted on both reversal and non-reversal basis:',
+    opts: ['TRUE','FALSE','Only reversal basis','Depends on entity'],
+    correct: 1,
+    illust: '📋🔄❌✔️',
+    bg: ['📋','🔄'],
+    anim: 'zoomIn',
+  },
+  {
+    q: 'During month close, what is the IC outage threshold limit?',
+    opts: ['$100K and Above','$50K to $100K','$25K','$250K'],
+    correct: 0,
+    illust: '⚠️💵🎯📊',
+    bg: ['⚠️','💵'],
+    anim: 'coinFloat',
+  },
+
+  // ── FIXED ASSETS ──
+  {
+    q: 'What is the frequency of WBS Settlement run?',
+    opts: ['Monthly','Quarterly','Daily','None of the above'],
+    correct: 0,
+    illust: '🏭📅🔄⚙️',
+    bg: ['🏭','📅'],
+    anim: 'chartRise',
+  },
+  {
+    q: 'Is project creation part of the asset life cycle?',
+    opts: ['True','False','Only for CWIP','Depends on asset type'],
+    correct: 0,
+    illust: '🏗️📋✅🔧',
+    bg: ['🏗️','📋'],
+    anim: 'zoomIn',
+  },
+  {
+    q: 'Which one of these is a daily activity in Fixed Assets?',
+    opts: ['Depreciation Run','Asset capitalization','FAR reporting','Blackline Reconciliation'],
+    correct: 1,
+    illust: '⚙️🏭📅🔧',
+    bg: ['⚙️','🏭'],
+    anim: 'shieldPulse',
+  },
+
+  // ── BLACKLINE & QA ──
+  {
+    q: 'What are the key activities performed in the Blackline tool?',
+    opts: ['Journals creation and reconciliations','Master data management','Cash payments and clearing','Internal controls management'],
+    correct: 0,
+    illust: '📊✅📋🔍',
+    bg: ['📊','✅'],
+    anim: 'handshakeAnim',
+  },
+  {
+    q: '🏆 FINAL BOSS: How do we report errors that affect the financial statement to Management?',
+    opts: ['By calling out names','By reporting through R-items report','By informing Board of Directors','By doing nothing'],
+    correct: 1,
+    illust: '📋📊🚨🏆',
+    bg: ['📋','🚨'],
+    anim: 'shieldPulse',
+  },
+];
+
+// Shuffle helper
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Pick 10 random questions each game — last one always marked as FINAL BOSS if present
+function pickQuestions() {
+  const boss = QUESTION_BANK.find(q => q.q.includes('FINAL BOSS'));
+  const pool = shuffleArray(QUESTION_BANK.filter(q => !q.q.includes('FINAL BOSS')));
+  const picked = pool.slice(0, 9);
+  if (boss) picked.push(boss);
+  return picked;
+}
+
+// Active question set for this session — rebuilt on each game start
+let QUESTIONS = pickQuestions();
+
+// ── STATE ──
+const S = {
+  name: '',
+  score: 0, clues: 0, skipped: 0,
+  idx: 0, chosen: null,
+  timerInterval: null, timeLeft: TOTAL_TIME,
+  startTime: null, endTime: null,
+};
+let allResults = JSON.parse(localStorage.getItem('kh_atr_v2') || '[]');
+
+// ── UTILS ──
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function el(id) { return document.getElementById(id); }
+function sEl(id, v) { const e = el(id); if (e) e.textContent = v; }
+function stagger(sel, delay, interval) {
+  document.querySelectorAll(sel).forEach((e, i) => {
+    e.classList.remove('revealed');
+    setTimeout(() => { e.style.animationDelay = '0ms'; e.classList.add('revealed'); }, delay + i * interval);
+  });
+}
+function countUp(id, target, dur = 900) {
+  const e = el(id); if (!e) return;
+  const t0 = performance.now();
+  (function tick(now) {
+    const p = Math.min((now - t0) / dur, 1);
+    e.textContent = Math.round((1 - Math.pow(1 - p, 3)) * target);
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+// ── TIMER ──
+function startTimer() {
+  S.timeLeft = TOTAL_TIME;
+  updateTimerDisplay();
+  clearInterval(S.timerInterval);
+  S.timerInterval = setInterval(() => {
+    S.timeLeft--;
+    updateTimerDisplay();
+    if (S.timeLeft <= 0) { clearInterval(S.timerInterval); endGame(); }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const m = Math.floor(S.timeLeft / 60), s = S.timeLeft % 60;
+  const ts = `${m}:${s.toString().padStart(2, '0')}`;
+  const tEl = el('timerText'), hEl = el('hudT'), tfEl = el('timerFill');
+  if (tEl) tEl.textContent = ts;
+  if (hEl) { hEl.textContent = `⏱ ${ts}`; hEl.className = S.timeLeft <= 15 ? 'ht warn' : 'ht'; }
+  const pct = (S.timeLeft / TOTAL_TIME) * 100;
+  if (tfEl) { tfEl.style.width = pct + '%'; tfEl.className = pct < 20 ? 'timer-fill low' : 'timer-fill'; }
+}
+
+// ── INTRO ──
+function runIntro(onComplete) {
+  const overlay = el('introOverlay');
+  const cdEl = el('introCD'), goEl = el('introGo');
+  cdEl.textContent = ''; goEl.style.display = 'none'; cdEl.style.display = 'block';
+  spawnParticles();
+  overlay.classList.add('active');
+  let count = 3;
+  const tick = () => {
+    if (count > 0) {
+      cdEl.textContent = count;
+      cdEl.className = 'intro-cd'; void cdEl.offsetWidth; cdEl.className = 'intro-cd pop';
+      count--; setTimeout(tick, 850);
+    } else {
+      cdEl.style.display = 'none'; goEl.style.display = 'block';
+      setTimeout(() => { overlay.classList.remove('active'); goEl.style.display = 'none'; cdEl.style.display = 'block'; onComplete(); }, 700);
+    }
+  };
+  setTimeout(tick, 1200);
+}
+function spawnParticles() {
+  const c = el('introParticles'); c.innerHTML = '';
+  const cols = ['#c8102e','#e8920a','#2d8653','#5b8fa8','#fff','#fbbf24'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div'); p.className = 'intro-particle';
+    const sz = Math.random() * 12 + 4;
+    const tx = (Math.random() - .5) * Math.min(window.innerWidth, 600) * 1.3;
+    const ty = (Math.random() - .5) * Math.min(window.innerHeight, 800) * 1.2;
+    p.style.cssText = `width:${sz}px;height:${sz}px;background:${cols[Math.floor(Math.random()*cols.length)]};left:50%;top:50%;--tx:${tx}px;--ty:${ty}px;border-radius:${Math.random()>.5?'50%':'3px'};animation-delay:${Math.random()*.4}s;animation-duration:${1.2+Math.random()*.8}s;`;
+    c.appendChild(p);
+  }
+}
+
+// ── START ──
+function startGame() {
+  const name = el('nameInput').value.trim();
+  if (!name) { el('nameInput').style.borderColor = 'var(--red)'; el('nameInput').focus(); setTimeout(() => el('nameInput').style.borderColor = '', 1500); return; }
+  S.name = name;
+  QUESTIONS = pickQuestions(); // fresh shuffle every game
+  const _teamEl = document.querySelector('input[name="teamRadio"]:checked');
+  const _team = _teamEl ? _teamEl.value : '';
+  const _deptRaw = el('deptInput') ? el('deptInput').value.trim() : '';
+  S.team = _team;
+  S.dept = _deptRaw || _team || 'Not specified';
+  S.score = 0; S.clues = 0; S.skipped = 0; S.idx = 0; S.chosen = null;
+  S.startTime = new Date();
+  el('hudP').textContent = name;
+  el('hud').classList.add('show');
+  updateHud();
+  runIntro(() => { showScreen('gameScreen'); renderQ(); startTimer(); });
+}
+
+// ── RENDER QUESTION ──
+function renderQ() {
+  if (S.idx >= QUESTIONS.length) { endGame(); return; }
+  const q = QUESTIONS[S.idx];
+  S.chosen = null;
+
+  // Render animated scene for this question
+  renderScene(S.idx);
+
+  // Update background decos (still shown subtly on sides)
+  const lFe = el('g-deco-l-fe'), rFe = el('g-deco-r-fe');
+  if (lFe) lFe.textContent = q.bg[0];
+  if (rFe) rFe.textContent = q.bg[1] || '🍶';
+
+  // Card animate in
+  const card = el('qCard');
+  if (card) { card.style.animation = 'none'; void card.offsetWidth; card.style.animation = 'qSlideIn .45s cubic-bezier(.22,1,.36,1) both'; }
+
+  sEl('qNum', `CLUE ${S.idx + 1} OF 10`);
+
+  // Typewriter effect on question text
+  const qTextEl = el('qText');
+  if (qTextEl) {
+    qTextEl.textContent = '';
+    qTextEl.classList.remove('typewriter','done');
+    setTimeout(() => typewriterText(qTextEl, q.q, 22), 400);
+  }
+
+  sEl('progCount', `${S.clues} / 10`);
+  const pf = el('progFill'); if (pf) pf.style.width = (S.clues / 10 * 100) + '%';
+
+  // Options appear after scene + partial typewriter
+  const letters = ['A','B','C','D'];
+  let h = '';
+  q.opts.forEach((opt, i) => {
+    h += `<div class="opt" id="opt${i}" onclick="selectOpt(${i})"><span class="opt-letter">${letters[i]}</span>${opt}</div>`;
+  });
+  el('qOpts').innerHTML = h;
+  // Stagger options after typewriter starts
+  setTimeout(() => stagger('#qOpts .opt', 100, 85), 700);
+
+  // Hide confirm
+  const cb = el('confirmBtn'); if (cb) cb.style.display = 'none';
+}
+
+function selectOpt(i) {
+  document.querySelectorAll('.opt').forEach(e => e.classList.remove('chosen'));
+  const optEl = el(`opt${i}`); if (optEl) optEl.classList.add('chosen');
+  S.chosen = i;
+  const cb = el('confirmBtn'); if (cb) cb.style.display = 'block';
+}
+
+function confirmQ() {
+  if (S.chosen === null) return;
+  const q = QUESTIONS[S.idx];
+  document.querySelectorAll('.opt').forEach(e => e.classList.add('disabled'));
+  // Silent — no correct/wrong shown
+  if (S.chosen === q.correct) {
+    S.score += 10; S.clues++;
+    updateHud();
+    showClueToast(S.clues);
+  }
+  const cb = el('confirmBtn'); if (cb) cb.style.display = 'none';
+  S.idx++;
+  setTimeout(() => { if (S.idx < QUESTIONS.length) renderQ(); else endGame(); }, 800);
+}
+
+function skipQ() {
+  S.skipped++;
+  const cb = el('confirmBtn'); if (cb) cb.style.display = 'none';
+  S.idx++;
+  if (S.idx < QUESTIONS.length) renderQ(); else endGame();
+}
+
+function updateHud() {
+  sEl('hudScore', S.score);
+  const f = el('hudFill'); if (f) f.style.width = S.score + '%';
+}
+
+// ── CLUE TOAST ──
+function showClueToast(n) {
+  const icons = ['🔑','🗝️','📄','🧩','💡','🔍','📋','🪙','🏆','⭐'];
+  const ic = el('ctIcon'); if (ic) ic.textContent = icons[(n - 1) % icons.length];
+  sEl('ctCount', `${n}/10 records recovered`);
+  const t = el('clueToast'); if (!t) return;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// ── END GAME ──
+function endGame() {
+  clearInterval(S.timerInterval);
+  S.endTime = new Date();
+  const timeTaken = Math.round((S.endTime - S.startTime) / 1000);
+  const pct = S.score;
+  const passed = pct >= 80;
+  const mm = Math.floor(timeTaken / 60), ss = timeTaken % 60;
+  const sessionId = Math.random().toString(36).substr(2, 8).toUpperCase();
+
+  const record = {
+    id: Date.now(), sessionId,
+    name: S.name, dept: S.dept || 'Not specified', team: S.team || '', score: S.score,
+    pct, passed, clues: S.clues, skipped: S.skipped,
+    timeTaken, date: new Date().toISOString(),
+    capability: '', feeling: '',
+  };
+  allResults.push(record);
+  localStorage.setItem('kh_atr_v2', JSON.stringify(allResults));
+
+  // Results screen
+  const rs = el('resultsScreen');
+  rs.className = 'screen';
+
+  sEl('resTrophy', passed ? '🏆' : '🍅');
+  const rankEl = el('resRank');
+  if (rankEl) { rankEl.textContent = passed ? '🏆 FINANCE HERO — Mission Accomplished!' : 'Ketchup Happens! 🍅'; rankEl.className = `res-rank rank-entry ${passed?'pass':'fail'}`; }
+  const humEl = el('resHumor');
+  if (humEl) {
+    humEl.className = `humor-box ${passed?'pass':'fail'} humor-entry`;
+    humEl.innerHTML = passed
+      ? '<strong>Mission Complete!</strong>You successfully recovered the missing ATR records and saved the Kraft Heinz Finance Team. The CFO is impressed.'
+      : '<strong>Ketchup Happens! 🍅</strong>The Finance Bot escaped this time, but every great Finance Hero starts somewhere. Come back stronger!';
+  }
+  const rsEl = el('resScore');
+  if (rsEl) { rsEl.textContent = '0'; rsEl.className = `res-big score-entry ${passed?'pass':'fail'}`; }
+  setTimeout(() => countUp('resScore', S.score, 1000), 1200);
+  sEl('resPct', `${pct}% — ${passed ? '✅ PASSED' : '❌ NOT PASSED'}`);
+  sEl('rName', S.name);
+  sEl('rClues', `${S.clues} / 10 🔑`);
+  sEl('rTime', `${mm}m ${ss}s`);
+  sEl('rSkip', `${S.skipped} skipped`);
+
+  el('hud').classList.remove('show');
+  showScreen('resultsScreen');
+  if (passed) setTimeout(launchConfetti, 400);
+
+  // Save to GitHub
+  saveToGitHub(record);
+}
+
+// ── GITHUB SAVE ──
+async function saveToGitHub(record) {
+  const statusDot = el('saveDot'), statusMsg = el('saveMsg');
+  if (!GITHUB_CONFIG.enabled) {
+    if (statusDot) { statusDot.className = 'save-dot saved'; }
+    if (statusMsg) statusMsg.textContent = 'Result saved locally. GitHub sync not configured yet.';
+    return;
+  }
+  try {
+    const { owner, repo, file, branch, token } = GITHUB_CONFIG;
+    const apiBase = `https://api.github.com/repos/${owner}/${repo}/contents/${file}`;
+    // Get current file (to get SHA and existing content)
+    const getResp = await fetch(apiBase + `?ref=${branch}`, {
+      headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github.v3+json' }
+    });
+    let existingContent = '';
+    let sha = '';
+    const CSV_HEADER = 'ID,Name,Score,Percentage,Passed,CluesFound,Skipped,TimeTaken(s),Date\n';
+    if (getResp.ok) {
+      const data = await getResp.json();
+      sha = data.sha;
+      existingContent = atob(data.content.replace(/\n/g, ''));
+    } else {
+      existingContent = CSV_HEADER;
+    }
+    // Append new row
+    const row = [record.id, `"${record.name}"`, record.score, record.pct, record.passed?'Pass':'Not Passed', record.clues, record.skipped, record.timeTaken, record.date].join(',') + '\n';
+    const newContent = existingContent + row;
+    const encoded = btoa(unescape(encodeURIComponent(newContent)));
+    // PUT updated file
+    const putBody = { message: `Add result: ${record.name} — ${record.score}/100`, content: encoded, branch };
+    if (sha) putBody.sha = sha;
+    const putResp = await fetch(apiBase, {
+      method: 'PUT',
+      headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github.v3+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify(putBody),
+    });
+    if (putResp.ok) {
+      if (statusDot) statusDot.className = 'save-dot saved';
+      if (statusMsg) statusMsg.textContent = `✅ Result saved to github.com/${owner}/${repo}/${file}`;
+    } else {
+      throw new Error('GitHub PUT failed: ' + putResp.status);
+    }
+  } catch (err) {
+    console.error('GitHub save error:', err);
+    if (statusDot) statusDot.className = 'save-dot error';
+    if (statusMsg) statusMsg.textContent = '⚠️ Cloud save failed. Result saved locally — export CSV from Admin panel.';
+  }
+}
+
+// ── ADMIN ──
+function adminLogin() {
+  if (el('adminPwd').value === ADMIN_PWD) {
+    el('adminPwd').value = '';
+    buildDash(); switchTab('exec'); showScreen('dashScreen'); startLiveRefresh();
+    // Update GitHub status message
+    const ghEl = el('ghStatus');
+    if (ghEl) {
+      if (GITHUB_CONFIG.enabled) {
+        ghEl.innerHTML = `<strong>📂 GitHub CSV:</strong> ✅ Connected → <code>github.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/${GITHUB_CONFIG.file}</code><br>Power BI URL: <code>https://raw.githubusercontent.com/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/main/${GITHUB_CONFIG.file}</code>`;
+      } else {
+        ghEl.innerHTML = '<strong>📂 GitHub CSV Storage:</strong> ⚙️ Not configured yet. Set <code>GITHUB_CONFIG.enabled = true</code> and fill in your token and repo details. Until then, use the Export CSV button below.';
+      }
+    }
+  } else {
+    const e = el('adminErr'); e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 2500);
+  }
+}
+function switchTab(tab) {
+  const tabs = ['exec','analytics','collab','knowledge','leaderboard','powerbi'];
+  document.querySelectorAll('.dash-tab').forEach((el2, i) => {
+    el2.className = 'dash-tab' + (tabs[i] === tab ? ' active' : '');
+  });
+  tabs.forEach(t => {
+    const p = el('panel-' + t);
+    if (p) p.classList.toggle('active', t === tab);
+  });
+}
+function buildDash() {
+  updateLiveMetrics();
+  buildExecTab();
+  buildPlayersTab();
+  buildCollabTab();
+  buildKnowledgeTab();
+  buildLeaderboardTab();
+  buildBICenter();
+}
+
+// ── LIVE METRICS (auto-refresh) ──
+function updateLiveMetrics() {
+  const all = allResults;
+  const pr = all.length ? Math.round(all.filter(e=>e.passed).length/all.length*100) : 0;
+  const avg = all.length ? Math.round(all.reduce((s,e)=>s+e.score,0)/all.length) : 0;
+  const avgT = all.length ? Math.round(all.reduce((s,e)=>s+(e.timeTaken||0),0)/all.length) : 0;
+  const mm = Math.floor(avgT/60), ss = avgT%60;
+  const lmEl = id => { const e = el(id); if(e) e.textContent = ''; return e; };
+  const lmSet = (id,v) => { const e = el(id); if(e) e.textContent = v; };
+  lmSet('lm-players', all.length);
+  lmSet('lm-completed', all.length);
+  lmSet('lm-passed', pr+'%');
+  lmSet('lm-avg', avg);
+  lmSet('lm-time', all.length ? mm+'m'+ss+'s' : '—');
+}
+
+// ── TAB 1: EXECUTIVE SUMMARY ──
+function buildExecTab() {
+  const all = allResults;
+  const n = all.length;
+  const passed = all.filter(e=>e.passed).length;
+  const pr = n ? Math.round(passed/n*100) : 0;
+  const avg = n ? Math.round(all.reduce((s,e)=>s+e.score,0)/n) : 0;
+  const avgT = n ? Math.round(all.reduce((s,e)=>s+(e.timeTaken||0),0)/n) : 0;
+  const withCollab = all.filter(e=>e.feeling||e.capability).length;
+  const collabScore = withCollab && n ? Math.round(withCollab/n*100) : 0;
+  const mm = Math.floor(avgT/60), ss = String(avgT%60).padStart(2,'0');
+
+  const kpiStatus = (val, good, warn) => val >= good ? 'green' : val >= warn ? 'amber' : 'red';
+  const kpiLabel = (val, good, warn) => val >= good ? '↑ On Target' : val >= warn ? '⚠ Watch' : '↓ Below Target';
+
+  const kpis = [
+    {icon:'👥', val:n, lbl:'Total Participants', status:'blue', badge:'Live Count'},
+    {icon:'✅', val:n, lbl:'Total Completed', status:'blue', badge:'100% completion'},
+    {icon:'🎯', val:pr+'%', lbl:'Pass Rate', status:kpiStatus(pr,80,60), badge:kpiLabel(pr,80,60)},
+    {icon:'📊', val:avg, lbl:'Average Score', status:kpiStatus(avg,80,60), badge:kpiLabel(avg,80,60)},
+    {icon:'⏱', val:n?mm+'m '+ss+'s':'—', lbl:'Avg Completion Time', status:'blue', badge:'Per player'},
+    {icon:'🤝', val:collabScore+'%', lbl:'Collaboration Score', status:kpiStatus(collabScore,70,40), badge:kpiLabel(collabScore,70,40)},
+  ];
+
+  el('execKpiGrid').innerHTML = kpis.map(k => `
+    <div class="exec-kpi ${k.status}">
+      <span class="ek-icon">${k.icon}</span>
+      <div class="ek-val">${k.val}</div>
+      <div class="ek-lbl">${k.lbl}</div>
+      <span class="ek-status ${k.status}">${k.badge}</span>
+    </div>`).join('');
+
+  // Funnel
+  const feedbackN = all.filter(e=>e.badge||e.feeling||e.capability).length;
+  const funnelSteps = [
+    {label:'Started Game', val:n, col:'#c8102e'},
+    {label:'Completed', val:n, col:'#e8920a'},
+    {label:'Passed', val:passed, col:'#2d8653'},
+    {label:'Provided Feedback', val:feedbackN, col:'#5b8fa8'},
+  ];
+  const maxF = Math.max(n, 1);
+  let funnelHTML = '';
+  funnelSteps.forEach((step, i) => {
+    const pct = maxF ? Math.round(step.val/maxF*100) : 0;
+    funnelHTML += `<div class="funnel-step">
+      <span class="funnel-label">${step.label}</span>
+      <div class="funnel-bar-wrap">
+        <div class="funnel-bar" style="width:${pct}%;background:${step.col};">${step.val}</div>
+      </div>
+      <span class="funnel-pct">${pct}%</span>
+    </div>`;
+    if (i < funnelSteps.length-1 && step.val > 0) {
+      const conv = funnelSteps[i+1].val ? Math.round(funnelSteps[i+1].val/step.val*100) : 0;
+      funnelHTML += `<div class="funnel-conv">↓ ${conv}% conversion</div>`;
+    }
+  });
+  el('funnelChart').innerHTML = funnelHTML;
+}
+
+// ── TAB 2: PLAYER ANALYTICS ──
+function buildPlayersTab() {
+  const all = allResults;
+  const n = all.length;
+  const avg = n ? Math.round(all.reduce((s,e)=>s+e.score,0)/n) : 0;
+  const hi = n ? Math.max(...all.map(e=>e.score)) : 0;
+  const lo = n ? Math.min(...all.map(e=>e.score)) : 0;
+  const avgClues = n ? Math.round(all.reduce((s,e)=>s+(e.clues||0),0)/n) : 0;
+  const sorted = [...all].map(e=>e.score).sort((a,b)=>a-b);
+  const median = n ? (n%2===0 ? Math.round((sorted[n/2-1]+sorted[n/2])/2) : sorted[Math.floor(n/2)]) : 0;
+
+  // Keep existing stats grid
+  const stats = [
+    {icon:'👥',val:n,lbl:'Players'},
+    {icon:'📊',val:avg,lbl:'Avg Score'},
+    {icon:'🏆',val:hi,lbl:'High Score'},
+    {icon:'✅',val:n?Math.round(all.filter(e=>e.passed).length/n*100)+'%':'0%',lbl:'Pass Rate'},
+    {icon:'🔑',val:avgClues,lbl:'Avg Clues'},
+    {icon:'⏭',val:all.reduce((s,e)=>s+(e.skipped||0),0),lbl:'Total Skips'},
+  ];
+  el('dashGrid').innerHTML = stats.map(s=>`<div class="dstat"><span class="dsi">${s.icon}</span><div class="dsv">${s.val}</div><div class="dsl">${s.lbl}</div></div>`).join('');
+
+  // Team chart (FP&A / Internal Control from radio + free-text dept)
+  const teams = ['FP&A','Internal Control','Not specified'];
+  const teamCols = ['#c8102e','#5b8fa8','#94a3b8'];
+  const teamCnts = teams.map(t => all.filter(e=>(e.team||'Not specified')===t).length);
+  const maxT2 = Math.max(...teamCnts, 1);
+
+  // Top free-text departments
+  const deptFreq = {};
+  all.forEach(e => { const d = (e.dept||'').trim(); if(d && d !== e.team) deptFreq[d] = (deptFreq[d]||0)+1; });
+  const topDepts = Object.entries(deptFreq).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  el('deptChart').innerHTML =
+    '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin-bottom:8px;">Team Distribution</div>' +
+    teams.map((t,i)=>`
+    <div class="bar-row"><span class="bar-label">${t}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${(teamCnts[i]/maxT2*100).toFixed(0)}%;background:${teamCols[i]}">${teamCnts[i]||''}</div></div>
+    <span class="bar-val">${teamCnts[i]} ${n?'('+Math.round(teamCnts[i]/n*100)+'%)':''}</span></div>`).join('') +
+    (topDepts.length ? '<div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin:10px 0 6px;">Top Departments</div>' +
+    topDepts.map(([d,c])=>`<div class="bar-row"><span class="bar-label">${d}</span>
+    <div class="bar-track"><div class="bar-fill" style="width:${(c/Math.max(...topDepts.map(x=>x[1]),1)*100).toFixed(0)}%;background:#e8920a">${c||''}</div></div>
+    <span class="bar-val">${c}</span></div>`).join('') : '');
+
+  // Score analysis
+  el('scoreAnalysis').innerHTML = `
+    <div class="stat-row"><span class="stat-label">🏆 Highest</span><span class="stat-val" style="color:#16a34a">${hi}/100</span></div>
+    <div class="stat-row"><span class="stat-label">📉 Lowest</span><span class="stat-val" style="color:#dc2626">${lo}/100</span></div>
+    <div class="stat-row"><span class="stat-label">📊 Average</span><span class="stat-val">${avg}/100</span></div>
+    <div class="stat-row"><span class="stat-label">〰️ Median</span><span class="stat-val">${median}/100</span></div>`;
+
+  // Speed analysis
+  const fastest = n ? all.reduce((a,b)=>(a.timeTaken||999)<(b.timeTaken||999)?a:b) : null;
+  const slowest = n ? all.reduce((a,b)=>(a.timeTaken||0)>(b.timeTaken||0)?a:b) : null;
+  const avgT = n ? Math.round(all.reduce((s,e)=>s+(e.timeTaken||0),0)/n) : 0;
+  const fmt = s=>`${Math.floor(s/60)}m${String(s%60).padStart(2,'0')}s`;
+  el('speedAnalysis').innerHTML = `
+    <div class="stat-row"><span class="stat-label">⚡ Fastest</span><span class="stat-val" style="color:#16a34a">${fastest?fastest.name.split(' ')[0]+' · '+fmt(fastest.timeTaken):'—'}</span></div>
+    <div class="stat-row"><span class="stat-label">🐢 Slowest</span><span class="stat-val" style="color:#dc2626">${slowest?slowest.name.split(' ')[0]+' · '+fmt(slowest.timeTaken):'—'}</span></div>
+    <div class="stat-row"><span class="stat-label">⏱ Average</span><span class="stat-val">${avgT?fmt(avgT):'—'}</span></div>`;
+
+  // Performance matrix
+  const highScore = 70, fastTime = 90;
+  const q = [0,0,0,0]; // HS+Fast, HS+Slow, LS+Fast, LS+Slow
+  all.forEach(r => {
+    const h = r.score >= highScore, f = (r.timeTaken||999) <= fastTime;
+    if(h&&f)q[0]++; else if(h&&!f)q[1]++; else if(!h&&f)q[2]++; else q[3]++;
+  });
+  el('perfMatrix').innerHTML = `<div class="matrix-grid">
+    <div class="matrix-cell" style="background:#dcfce7;"><span class="mc-icon">⚡🏆</span><div class="mc-label" style="color:#16a34a;">High Score + Fast</div><div class="mc-val" style="color:#16a34a;">${q[0]}</div></div>
+    <div class="matrix-cell" style="background:#fef3c7;"><span class="mc-icon">🏆🐢</span><div class="mc-label" style="color:#d97706;">High Score + Slow</div><div class="mc-val" style="color:#d97706;">${q[1]}</div></div>
+    <div class="matrix-cell" style="background:#fef3c7;"><span class="mc-icon">⚡📉</span><div class="mc-label" style="color:#d97706;">Low Score + Fast</div><div class="mc-val" style="color:#d97706;">${q[2]}</div></div>
+    <div class="matrix-cell" style="background:#fee2e2;"><span class="mc-icon">📉🐢</span><div class="mc-label" style="color:#dc2626;">Low Score + Slow</div><div class="mc-val" style="color:#dc2626;">${q[3]}</div></div>
+  </div><p style="font-size:9px;color:var(--mut);margin-top:6px;text-align:center;">High score ≥70 · Fast ≤90s</p>`;
+}
+
+// ── TAB 3: COLLABORATION ──
+function buildCollabTab() {
+  const all = allResults;
+  const n = all.length;
+
+  // Active data fields (badge removed — not collected)
+  const feelings = ['More Informed','More Curious','More Connected','Ready To Collaborate'];
+  const feelIcons = {'More Informed':'📚','More Curious':'💡','More Connected':'🤝','Ready To Collaborate':'🚀'};
+  const feelCols  = ['#1565c0','#f59e0b','#2d8653','#c8102e'];
+
+  const caps = ['Commercial Accounting & Product Costing','Data Assurance, Blackline, QA & Projects','Fixed Assets, Intercompany, Cash & Bank','GA Reporting & Payroll'];
+  const capIcons = {'Commercial Accounting & Product Costing':'💰','Data Assurance, Blackline, QA & Projects':'🔍','Fixed Assets, Intercompany, Cash & Bank':'🏦','GA Reporting & Payroll':'📋'};
+  const capCols = ['#c8102e','#e8920a','#5b8fa8','#2d8653'];
+
+  const fCnts = {}; feelings.forEach(f => fCnts[f] = all.filter(r => r.feeling === f).length);
+  const cCnts = {}; caps.forEach(c => cCnts[c] = all.filter(r => r.capability === c).length);
+
+  const withFeeling = all.filter(r => r.feeling).length;
+  const withCapability = all.filter(r => r.capability).length;
+  const withFeedback = all.filter(r => r.feeling || r.capability).length;
+  const collabScore = withFeedback && n ? Math.round(withFeedback / n * 100) : 0;
+
+  const maxF = Math.max(...feelings.map(f => fCnts[f]), 1);
+  const maxC = Math.max(...caps.map(c => cCnts[c]), 1);
+
+  const topFeeling = [...feelings].sort((a,b) => fCnts[b] - fCnts[a])[0];
+  const topCap = [...caps].sort((a,b) => cCnts[b] - cCnts[a])[0];
+
+  // Rating stats
+  const ratedPlayers = all.filter(r => r.rating > 0);
+  const avgRating = ratedPlayers.length ? (ratedPlayers.reduce((s,r) => s + r.rating, 0) / ratedPlayers.length).toFixed(1) : null;
+
+  el('collabInsightsPanel').innerHTML = `
+    <!-- KPI row: Rating + Collab Score + Participation -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+      <div style="background:linear-gradient(135deg,#fffbf0,#fff);border:2px solid rgba(232,146,10,.3);border-radius:14px;padding:12px;text-align:center;">
+        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin-bottom:4px;">Avg Rating</div>
+        <div style="font-family:'Oswald',sans-serif;font-size:28px;font-weight:700;color:var(--gld);">${avgRating || '—'}</div>
+        <div style="font-size:14px;">${avgRating ? '⭐'.repeat(Math.round(avgRating)) + '☆'.repeat(5-Math.round(avgRating)) : '☆☆☆☆☆'}</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#fff8f8,#fff);border:2px solid rgba(200,16,46,.2);border-radius:14px;padding:12px;text-align:center;">
+        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin-bottom:4px;">Collab Score</div>
+        <div style="font-family:'Oswald',sans-serif;font-size:28px;font-weight:700;color:var(--red);">${collabScore}%</div>
+        <div style="font-size:10px;color:var(--mut);">${withFeedback}/${n} responded</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#f5fff8,#fff);border:2px solid rgba(45,134,83,.2);border-radius:14px;padding:12px;text-align:center;">
+        <div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--mut);margin-bottom:4px;">Rated</div>
+        <div style="font-family:'Oswald',sans-serif;font-size:28px;font-weight:700;color:var(--grn);">${ratedPlayers.length}</div>
+        <div style="font-size:10px;color:var(--mut);">players rated</div>
+      </div>
+    </div>
+
+    <!-- Top Feeling + Top Capability -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+      <div style="background:rgba(21,101,192,.06);border:1.5px solid rgba(21,101,192,.2);border-radius:12px;padding:12px;text-align:center;">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);font-weight:700;">Top Feeling</div>
+        <div style="font-size:24px;margin:4px 0;">${fCnts[topFeeling] > 0 ? feelIcons[topFeeling] : '—'}</div>
+        <div style="font-size:11px;font-weight:700;color:#1565c0;">${fCnts[topFeeling] > 0 ? topFeeling : 'No data yet'}</div>
+      </div>
+      <div style="background:rgba(200,16,46,.06);border:1.5px solid rgba(200,16,46,.2);border-radius:12px;padding:12px;text-align:center;">
+        <div style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--mut);font-weight:700;">Top Capability</div>
+        <div style="font-size:24px;margin:4px 0;">${cCnts[topCap] > 0 ? capIcons[topCap] : '—'}</div>
+        <div style="font-size:11px;font-weight:700;color:var(--red);">${cCnts[topCap] > 0 ? topCap.split(' ')[0] + '...' : 'No data yet'}</div>
+      </div>
+    </div>
+
+    <!-- Feeling distribution -->
+    <div class="pbi-chart">
+      <div class="pbi-chart-title">💬 How Participants Feel After The Session</div>
+      <div class="bar-chart">${feelings.map((f,i) => `
+        <div class="bar-row">
+          <span class="bar-label">${feelIcons[f]} ${f}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${(fCnts[f]/maxF*100).toFixed(0)}%;background:${feelCols[i]}">${fCnts[f]>0 ? Math.round(fCnts[f]/Math.max(withFeeling,1)*100)+'%' : ''}</div></div>
+          <span class="bar-val">${fCnts[f]}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Capability distribution -->
+    <div class="pbi-chart" style="margin-top:12px;">
+      <div class="pbi-chart-title">⭐ Most Appreciated ATR Capability</div>
+      <div class="bar-chart">${caps.map((c,i) => `
+        <div class="bar-row">
+          <span class="bar-label">${capIcons[c]} ${c}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${(cCnts[c]/maxC*100).toFixed(0)}%;background:${capCols[i]}">${cCnts[c]>0 ? Math.round(cCnts[c]/Math.max(withCapability,1)*100)+'%' : ''}</div></div>
+          <span class="bar-val">${cCnts[c]}</span>
+        </div>`).join('')}
+      </div>
+    </div>
+
+    <!-- Star rating breakdown -->
+    <div class="pbi-chart" style="margin-top:12px;">
+      <div class="pbi-chart-title">⭐ Session Rating Breakdown</div>
+      <div class="bar-chart">${[5,4,3,2,1].map(star => {
+        const cnt = ratedPlayers.filter(r => r.rating === star).length;
+        const pct = ratedPlayers.length ? Math.round(cnt/ratedPlayers.length*100) : 0;
+        const col = star>=4?'#22c55e':star===3?'#eab308':'#ef4444';
+        return `<div class="bar-row">
+          <span class="bar-label">${'⭐'.repeat(star)}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${(cnt/Math.max(ratedPlayers.length,1)*100).toFixed(0)}%;background:${col}">${cnt>0?pct+'%':''}</div></div>
+          <span class="bar-val">${cnt}</span>
+        </div>`;}).join('')}
+      </div>
+    </div>
+
+    <!-- Suggestions list -->
+    ${all.filter(r=>r.suggestion).length > 0 ? `
+    <div class="pbi-chart" style="margin-top:12px;">
+      <div class="pbi-chart-title">💡 Participant Suggestions</div>
+      ${all.filter(r=>r.suggestion).map(r=>`
+        <div style="background:#f8fafc;border:1px solid var(--bdr);border-radius:10px;padding:10px 12px;margin-bottom:6px;">
+          <div style="font-size:10px;color:var(--mut);font-weight:600;">${r.name} · ${'⭐'.repeat(r.rating||0)}</div>
+          <div style="font-size:12px;color:var(--txt);margin-top:3px;font-style:italic;">"${r.suggestion}"</div>
+        </div>`).join('')}
+    </div>` : ''}
+  `;
+}
+// ── TAB 4: KNOWLEDGE INSIGHTS (aggregate-based estimates) ──
+function buildKnowledgeTab() {
+  const all = allResults;
+  const n = all.length;
+  // Knowledge tab uses the live QUESTIONS array (shuffled per session)
+  // Show per-question aggregate success based on clue recovery model
+  const qLabels = QUESTIONS.map((q, i) => {
+    const short = q.q.replace(/^🏆 FINAL BOSS: /,'').substring(0,48) + (q.q.length > 48 ? '…' : '');
+    return `Q${i+1}: ${short}`;
+  });
+  // Derive per-question stats from aggregate: clues recovered ~ correct answers
+  // skips distributed proportionally. This is a model, not individual tracking.
+  const avgClues = n ? all.reduce((s,e)=>s+e.clues,0)/n : 0;
+  const avgSkips = n ? all.reduce((s,e)=>s+(e.skipped||0),0)/n : 0;
+  const totalAttempts = n;
+
+  const qStats = qLabels.map((lbl, i) => {
+    const correct = n ? Math.round(all.filter(e=>(e.clues||0)>i).length) : 0;
+    const incorrect = Math.max(0, n - correct);
+    const pct = n ? Math.round(correct/n*100) : 0;
+    return {lbl, correct, incorrect, pct, n};
+  });
+
+  const hardest = qStats.reduce((a,b)=>a.pct<b.pct?a:b);
+  const easiest = qStats.reduce((a,b)=>a.pct>b.pct?a:b);
+
+  let html = `<div style="font-size:10px;color:var(--mut);margin-bottom:12px;">📌 Data derived from aggregate clue recovery (individual question tracking requires game engine enhancement)</div>`;
+
+  qStats.forEach((q,i) => {
+    const green = q.pct;
+    const red = 100 - q.pct;
+    const heat = q.pct >= 80 ? '#22c55e' : q.pct >= 60 ? '#eab308' : q.pct >= 40 ? '#f97316' : '#ef4444';
+    html += `<div class="q-heat-row">
+      <div class="q-heat-label" title="${q.lbl}">Q${i+1}: ${q.lbl.replace(/^Q\d+: /,'')}</div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div style="flex:1;background:#f1f5f9;border-radius:6px;height:20px;overflow:hidden;position:relative;">
+          <div style="height:100%;width:${green}%;background:${heat};border-radius:6px;transition:width 1s;"></div>
+          <div style="position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:9px;font-weight:700;color:#334;">${q.pct}%</div>
+        </div>
+        <span style="font-size:9px;color:var(--mut);min-width:40px;">${q.correct}/${n}</span>
+      </div>
+    </div>`;
+  });
+
+  html += `<div class="q-summary-grid">
+    <div class="q-summary-card"><span class="qsc-emoji">🔴</span><div class="qsc-label">Hardest Question</div><div class="qsc-val">${hardest.lbl.replace(/^Q\d+: /,'')}</div></div>
+    <div class="q-summary-card"><span class="qsc-emoji">🟢</span><div class="qsc-label">Easiest Question</div><div class="qsc-val">${easiest.lbl.replace(/^Q\d+: /,'')}</div></div>
+    <div class="q-summary-card"><span class="qsc-emoji">📊</span><div class="qsc-label">Avg Score</div><div class="qsc-val">${n?Math.round(all.reduce((s,e)=>s+e.score,0)/n):0}/100</div></div>
+    <div class="q-summary-card"><span class="qsc-emoji">⏭</span><div class="qsc-label">Total Skips</div><div class="qsc-val">${all.reduce((s,e)=>s+(e.skipped||0),0)}</div></div>
+  </div>`;
+
+  el('knowledgePanel').innerHTML = html;
+}
+
+// ── TAB 5: ENHANCED LEADERBOARD ──
+function buildLeaderboardTab() {
+  const all = allResults;
+  const top10 = [...all].sort((a,b)=>b.score-a.score||a.timeTaken-b.timeTaken).slice(0,10);
+  const medals = ['🥇','🥈','🥉'];
+  const fmt = s=>s?Math.floor(s/60)+'m'+String(s%60).padStart(2,'0')+'s':'—';
+
+  if(!top10.length){
+    el('lbRows').innerHTML='<div style="color:var(--mut);padding:20px;text-align:center;">No results yet — be the first!</div>';
+    return;
+  }
+
+  // Top performer highlight
+  const top = top10[0];
+  el('lbRows').innerHTML = `
+    <div style="background:linear-gradient(135deg,#fff9ee,#fffbf5);border:2px solid #f59e0b;border-radius:14px;padding:14px;margin-bottom:12px;text-align:center;">
+      <div style="font-size:28px;">🥇</div>
+      <div style="font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;color:var(--txt);">${top.name}</div>
+      <div style="font-size:11px;color:var(--mut);margin-top:2px;">${top.dept||'—'}</div>
+      <div style="font-family:'Oswald',sans-serif;font-size:32px;font-weight:700;color:var(--red);margin:4px 0;">${top.score}/100</div>
+      <div style="font-size:11px;color:var(--grn);">⏱ ${fmt(top.timeTaken)} · ${top.passed?'✅ PASSED':'❌'}</div>
+    </div>
+    ${top10.map((r,i)=>`
+      <div class="lb-row-enhanced ${i<3?'r'+(i+1):''}">
+        <div class="lb-erank">${medals[i]||'#'+(i+1)}</div>
+        <div><div class="lb-ename">${r.name}</div><div class="lb-edept">${r.dept||'—'}</div></div>
+        <div class="lb-escore">${r.score}</div>
+        <div class="lb-etime">${fmt(r.timeTaken)}</div>
+        <div class="lb-epass">${r.passed?'✅':'❌'}</div>
+      </div>`).join('')}`;
+}
+
+// ── TAB 6: BI CENTER ──
+function buildBICenter() {
+  const all = allResults;
+  const n = all.length;
+  const pr = n?Math.round(all.filter(e=>e.passed).length/n*100):0;
+  const avg = n?Math.round(all.reduce((s,e)=>s+e.score,0)/n):0;
+  const hi = n?Math.max(...all.map(e=>e.score)):0;
+
+  el('pbiKpis').innerHTML = `
+    <div class="pbi-kpi kb"><span class="pbi-kpi-icon">👥</span><div class="pbi-kpi-val">${n}</div><div class="pbi-kpi-lbl">Players</div><div class="pbi-kpi-trend tu">↑ Live</div></div>
+    <div class="pbi-kpi kg"><span class="pbi-kpi-icon">✅</span><div class="pbi-kpi-val">${pr}%</div><div class="pbi-kpi-lbl">Pass Rate</div><div class="pbi-kpi-trend ${pr>=80?'tu':'td'}">${pr>=80?'↑ On Target':'↓ Below'}</div></div>
+    <div class="pbi-kpi kgd"><span class="pbi-kpi-icon">📊</span><div class="pbi-kpi-val">${avg}</div><div class="pbi-kpi-lbl">Avg Score</div></div>
+    <div class="pbi-kpi kr"><span class="pbi-kpi-icon">🏆</span><div class="pbi-kpi-val">${hi}</div><div class="pbi-kpi-lbl">High Score</div></div>
+  `;
+
+  const barChart = (el2, data, maxV) => {
+    if(!el2)return;
+    el2.innerHTML = data.map(([l,v,col])=>`
+      <div class="bar-row"><span class="bar-label">${l}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${(v/maxV*100).toFixed(0)}%;background:${col}">${v||''}</div></div>
+      <span class="bar-val">${v}</span></div>`).join('');
+  };
+
+  const bands = [['0-30',0,30,'#ef4444'],['31-50',31,50,'#f97316'],['51-70',51,70,'#eab308'],['71-90',71,90,'#22c55e'],['91-100',91,100,'#16a34a']];
+  const bCnts = bands.map(([,lo,hi2])=>all.filter(e=>e.score>=lo&&e.score<=hi2).length);
+  barChart(el('pbiScoreChart'), bands.map(([l,,,c],i)=>[l,bCnts[i],c]), Math.max(...bCnts,1));
+
+  const tbands = [['<30s',0,30],['30-60s',30,60],['60-90s',60,90],['90-120s',90,120],['>120s',120,9999]];
+  const tCnts = tbands.map(([,lo,hi2])=>all.filter(e=>{const t=e.timeTaken||0;return t>=lo&&t<hi2;}).length);
+  barChart(el('pbiTimeChart'), tbands.map(([l],i)=>[l,tCnts[i],'var(--blu)']), Math.max(...tCnts,1));
+
+  const teams3=['FP&A','Internal Control','Not specified'];
+  const tCols3=['#c8102e','#5b8fa8','#94a3b8'];
+  const tCnts3=teams3.map(t=>all.filter(e=>(e.team||'Not specified')===t).length);
+  barChart(el('pbiDeptChart'), teams3.map((t,i)=>[t,tCnts3[i],tCols3[i]]), Math.max(...tCnts3,1));
+
+  // Rating distribution (replaces badge chart — badge removed from game)
+  const ratingStars=[5,4,3,2,1];
+  const ratingCols=['#22c55e','#4ade80','#eab308','#f97316','#ef4444'];
+  const ratingCnts=ratingStars.map(s=>all.filter(e=>e.rating===s).length);
+  barChart(el('pbiBadgeChart'), ratingStars.map((s,i)=>['★'.repeat(s),ratingCnts[i],ratingCols[i]]), Math.max(...ratingCnts,1));
+
+  const feelings=['More Informed','More Curious','More Connected','Ready To Collaborate'];
+  const feelCols=['#1565c0','#f59e0b','#2d8653','#c8102e'];
+  const feelCnts=feelings.map(f=>all.filter(e=>e.feeling===f).length);
+  barChart(el('pbiFeelingChart'), feelings.map((f,i)=>[f.replace('More ','').replace('Ready','Ready'),feelCnts[i],feelCols[i]]), Math.max(...feelCnts,1));
+
+  const caps=['Commercial Accounting & Product Costing','Data Assurance, Blackline, QA & Projects','Fixed Assets, Intercompany, Cash & Bank','GA Reporting & Payroll'];
+  const capCols=['#c8102e','#e8920a','#5b8fa8','#f59e0b','#2d8653'];
+  const capCnts=caps.map(c=>all.filter(e=>e.capability===c).length);
+  barChart(el('pbiCapChart'), caps.map((c,i)=>[c.split(' ')[0],capCnts[i],capCols[i]]), Math.max(...capCnts,1));
+}
+
+// ── CSV EXPORT (Power BI ready) ──
+function exportAllCSV() {
+  if (!allResults.length) { alert('No results yet.'); return; }
+  const hdr = 'Timestamp,SessionID,PlayerName,Team,Department,Score,Percentage,Pass_Fail,CluesFound,Skipped,TimeTaken_s,Capability,Feeling,Rating,Suggestion,Date\n';
+  const rows = allResults.map(r => [
+    r.date, `"${r.sessionId||''}"`, `"${r.name}"`, `"${r.dept||'Other'}"`,
+    r.score, r.pct, r.passed?'Pass':'Not Passed', r.clues||0, r.skipped||0,
+    r.timeTaken||0, `"${r.capability||''}"`  , `"${r.feeling||''}"`, r.rating||0, `"${(r.suggestion||'').replace(/"/g,'')}"`  , r.date
+  ].join(','));
+  const csv = hdr + rows.join('\n');
+  const b = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const u = URL.createObjectURL(b);
+  const a = document.createElement('a'); a.href=u;
+  a.download=`KH_ATR_Collab_${new Date().toLocaleDateString('en-GB').replace(/[/]/g,'-')}.csv`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(u);},1000);
+}
+
+
+function handleTeamRadio(radio) {
+  document.querySelectorAll('.team-radio-btn').forEach(l => l.style.fontWeight = '700');
+}
+
+function getTeamAndDept() {
+  const teamEl = document.querySelector('input[name="teamRadio"]:checked');
+  const team = teamEl ? teamEl.value : '';
+  const dept = (el('deptInput') ? el('deptInput').value.trim() : '') || team || '';
+  return { team, dept: dept || team || 'Not specified' };
+}
+
+
+const STAR_LABELS = ['','😐 Poor','🙂 Fair','😊 Good','😃 Great','🌟 Outstanding!'];
+
+function setRating(val) {
+  COLLAB.rating = val;
+  document.querySelectorAll('.star-btn').forEach((s,i) => {
+    s.classList.toggle('lit', i < val);
+  });
+  const lbl = el('starLabel');
+  if(lbl) lbl.textContent = STAR_LABELS[val] || '';
+}
+
+function saveFeedbackAndContinue() {
+  COLLAB.suggestion = (el('suggestionInput') ? el('suggestionInput').value.trim() : '');
+  // Save back to storage
+  if(allResults.length) {
+    const last = allResults[allResults.length - 1];
+    last.rating = COLLAB.rating;
+    last.suggestion = COLLAB.suggestion;
+    localStorage.setItem('kh_atr_v2', JSON.stringify(allResults));
+  }
+  goToFinaleScreen();
+}
+
+// ── LIVE PLAYER COUNT ──
+function updateLiveCount() {
+  const lc = document.getElementById('liveCount');
+  if (!lc) return;
+  const today = new Date().toDateString();
+  const todayCount = allResults.filter(r => new Date(r.date).toDateString() === today).length;
+  const total = allResults.length;
+  lc.textContent = total === 0
+    ? 'Be the first to play today!'
+    : `${todayCount > 0 ? todayCount + ' player' + (todayCount > 1 ? 's' : '') + ' today' : ''} · ${total} total plays`;
+}
+
+// ── CONFETTI ──
+function launchConfetti() {
+  const cols=['#c8102e','#2d8653','#e8920a','#fff','#5b8fa8','#fbbf24'];
+  for(let i=0;i<100;i++){
+    const e=document.createElement('div'); e.className='cf';
+    const sz=Math.random()*11+5;
+    e.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*.8}s;border-radius:${Math.random()>.5?'50%':'2px'};`;
+    document.body.appendChild(e); setTimeout(()=>e.remove(),5000);
+  }
+}
+
+// ══════════════════════════════════════════════════════
+//  ANIMATED SCENE ENGINE — 10 unique scenes per question
+// ══════════════════════════════════════════════════════
+
+// Helper: build person CSS character
+function makePerson(opts={}) {
+  const {x=50, speaking=true, label='', flip=false} = opts;
+  return `<div class="person${speaking?' speaking':''}" style="left:${x}%;${flip?'transform:scaleX(-1);':''}">
+    <div class="person-head"></div>
+    <div class="person-body" style="position:relative;">
+      <div class="person-arms" style="position:absolute;top:4px;left:-9px;right:-9px;display:flex;justify-content:space-between;">
+        <div class="person-arm left"></div>
+        <div class="person-arm right"></div>
+      </div>
+    </div>
+    <div class="person-legs"><div class="person-leg"></div><div class="person-leg"></div></div>
+    ${label?`<div style="font-size:9px;font-weight:800;color:var(--txt);margin-top:3px;background:white;border-radius:6px;padding:1px 5px;">${label}</div>`:''}
+  </div>`;
+}
+
+// Helper: speech bubble
+function makeSpeech(text, opts={}) {
+  const {x=10, y=10, dir='', delay=0.3} = opts;
+  return `<div class="speech ${dir}" style="left:${x}%;top:${y}px;animation-delay:${delay}s;">${text}</div>`;
+}
+
+// Helper: building
+function makeBuilding(opts={}) {
+  const {x=10, color='#1565c0', height=70, width=54, name='', windows=4} = opts;
+  const wins = Array(windows).fill(`<div class="bldg-window${Math.random()>.5?' lit':''}"></div>`).join('');
+  return `<div class="building" style="left:${x}%;">
+    <div class="bldg-body" style="width:${width}px;height:${height}px;background:${color};border:2px solid rgba(0,0,0,.15);">
+      <div class="bldg-windows" style="display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px;">${wins}</div>
+      ${name?`<div style="font-size:9px;font-weight:800;color:white;text-align:center;padding:2px;background:rgba(0,0,0,.3);border-radius:3px;">${name}</div>`:''}
+    </div>
+  </div>`;
+}
+
+// Dynamic scene generator — builds from each question's illust + anim fields
+function buildSceneForQuestion(q, idx) {
+  const emojis = (q.illust || '📊💡✅🎯').split('');
+  const anim = q.anim || 'coinFloat';
+  const animMap = {
+    'shieldPulse':  'shieldPulse 2s ease-in-out infinite',
+    'chartRise':    'chartRise 2s ease-in-out infinite alternate',
+    'coinFloat':    'coinFloat 2s ease-in-out infinite alternate',
+    'handshakeAnim':'handshakeAnim 1.8s ease-in-out infinite alternate',
+    'zoomIn':       'illustIn .6s cubic-bezier(.22,1,.36,1) both',
+  };
+  const animCss = animMap[anim] || 'coinFloat 2s ease-in-out infinite alternate';
+
+  // Pick sky class by question index (cycles)
+  const skies = ['sky-data','sky-bank','sky-ic','sky-fa','sky-data','sky-bank'];
+  const sky = skies[idx % skies.length];
+
+  // Build 4 floating emoji icons from illust
+  const icons = [];
+  const positions = [
+    {left:'8%', top:'18px', size:'32px', delay:'0s'},
+    {left:'22%', top:'10px', size:'26px', delay:'0.4s'},
+    {right:'8%', top:'15px', size:'30px', delay:'0.7s'},
+    {right:'20%', top:'25px', size:'22px', delay:'1.1s'},
+  ];
+  for (let i = 0; i < 4; i++) {
+    const pos = positions[i];
+    const posStyle = pos.left ? `left:${pos.left}` : `right:${pos.right}`;
+    const delayAnim = anim === 'zoomIn' ? 'illustIn .6s cubic-bezier(.22,1,.36,1) both' : `${anim === 'shieldPulse' ? 'shieldPulse' : 'coinFloat'} ${1.5 + i*0.3}s ease-in-out ${pos.delay} infinite alternate`;
+    icons.push(`<div style="position:absolute;${posStyle};top:${pos.top};font-size:${pos.size};animation:${delayAnim};">${emojis[i] || '📊'}</div>`);
+  }
+
+  // Boss question gets special treatment
+  const isBoss = (q.q || '').includes('FINAL BOSS');
+  const centerIcon = isBoss ? '🏆' : (emojis[0] || '📊');
+
+  return `
+    <div class="scene ${sky}">
+      <div class="ground"></div>
+      ${icons.join('')}
+      ${isBoss ? `<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-60%);font-size:52px;animation:shieldPulse 1.2s ease-in-out infinite;">🏆</div>` : ''}
+      <div style="position:absolute;bottom:40px;left:50%;transform:translateX(-50%);font-size:28px;animation:${animCss};">${centerIcon}</div>
+      ${makePerson({x: isBoss ? 45 : 30, speaking: true})}
+      ${isBoss ? makePerson({x: 55, facing:'right'}) : ''}
+    </div>`;
+}
+
+
+function renderScene(idx) {
+  const stage = document.getElementById('sceneStage');
+  if (!stage) return;
+  if (idx < 0 || idx >= QUESTIONS.length) { stage.innerHTML = ''; return; }
+  stage.innerHTML = buildSceneForQuestion(QUESTIONS[idx], idx);
+}
+
+// Typewriter effect for question text
+function typewriterText(el, text, speed=28) {
+  return new Promise(resolve => {
+    el.textContent = '';
+    el.classList.add('typewriter');
+    let i = 0;
+    const tick = () => {
+      if (i < text.length) {
+        el.textContent += text[i++];
+        setTimeout(tick, speed);
+      } else {
+        el.classList.remove('typewriter');
+        el.classList.add('done');
+        resolve();
+      }
+    };
+    tick();
+  });
+}
+
+// ── INIT ──
+window.addEventListener('DOMContentLoaded', () => {
+  updateLiveCount();
+});
+
+// ══════════════════════════════════════════
+//  LIVE METRICS AUTO-REFRESH
+// ══════════════════════════════════════════
+let liveRefreshInterval = null;
+function startLiveRefresh() {
+  clearInterval(liveRefreshInterval);
+  liveRefreshInterval = setInterval(() => {
+    allResults = JSON.parse(localStorage.getItem('kh_atr_v2') || '[]');
+    updateLiveMetrics();
+  }, 10000);
+}
+
+// ══════════════════════════════════════════
+//  CAPABILITY QUESTION FLOW
+// ══════════════════════════════════════════
+function goToCapabilityQ() {
+  // Reset selection
+  document.querySelectorAll('#capGrid .collab-card').forEach(c => c.classList.remove('selected'));
+  showScreen('capabilityScreen');
+}
+
+function selectCapability(card, cap) {
+  document.querySelectorAll('#capGrid .collab-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  // Store in last record
+  if (allResults.length) {
+    allResults[allResults.length - 1].capability = cap;
+    localStorage.setItem('kh_atr_v2', JSON.stringify(allResults));
+  }
+  // Auto-advance to Alliance Checkpoint after short delay
+  setTimeout(() => goToAllianceCheckpoint(), 600);
+}
+
+// ══════════════════════════════════════════
+//  COLLABORATION FLOW
+// ══════════════════════════════════════════
+
+const COLLAB = {
+  feeling: '',
+  rating: 0,
+  suggestion: '',
+};
+
+const BADGE_ICONS = {
+  'Finance Dream Team': '🏆',
+  'Growth Partners': '🚀',
+  'Insight Builders': '📈',
+  'Stronger Together': '🤝',
+};
+
+const FEELING_ICONS = {
+  'More Informed': '📚',
+  'More Curious': '💡',
+  'More Connected': '🤝',
+  'Ready To Collaborate': '🚀',
+};
+
+const COLLAB_MESSAGES = [
+  'Great partnerships create great results.',
+  'Behind every successful forecast is a strong Finance team.',
+  'ATR + FP&A = Better Business Decisions.',
+  'Together we turn data into insights and insights into action.',
+  'Collaboration is the secret ingredient in every successful recipe.',
+];
+
+function goToMissionDebrief() {
+  // Badge screen removed — go straight to capability question
+  goToCapabilityQ();
+}
+
+// selectBadge removed — badge screen deleted
+
+function goToAllianceCheckpoint() {
+  showScreen('allianceCheckpointScreen');
+  COLLAB.feeling = '';
+  COLLAB.rating = 0;
+  COLLAB.suggestion = '';
+  document.querySelectorAll('#feelingGrid .collab-card').forEach(c => c.classList.remove('selected'));
+  el('feedbackTransmitted').style.display = 'none';
+  if(el('starFeedbackBox')) el('starFeedbackBox').style.display = 'none';
+  if(el('suggestionInput')) el('suggestionInput').value = '';
+  document.querySelectorAll('.star-btn').forEach(s => s.classList.remove('lit'));
+  if(el('starLabel')) el('starLabel').textContent = '';
+  el('feelingNextBtn').style.display = 'none';
+}
+
+function selectFeeling(card, feeling) {
+  document.querySelectorAll('#feelingGrid .collab-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  COLLAB.feeling = feeling;
+  const ft = el('feedbackTransmitted');
+  ft.style.display = 'block';
+  ft.style.animation = 'none'; void ft.offsetWidth; ft.style.animation = 'zoomIn .4s cubic-bezier(.22,1,.36,1)';
+  const sfb = el('starFeedbackBox');
+  if(sfb){ sfb.style.display = 'block'; sfb.style.animation = 'none'; void sfb.offsetWidth; sfb.style.animation = 'zoomIn .5s cubic-bezier(.22,1,.36,1) .3s both'; }
+  const nb = el('feelingNextBtn');
+  nb.style.display = 'block';
+  nb.style.animation = 'none'; void nb.offsetWidth; nb.style.animation = 'zoomIn .4s cubic-bezier(.22,1,.36,1) .5s both';
+  saveCollabToStorage();
+}
+
+function goToFinaleScreen() {
+  // Populate finale card
+  sEl('finaleName', S.name || '—');
+  sEl('finaleScore', (S.score || 0) + ' / 100');
+  sEl('finaleBadge', '🤝');
+  sEl('finaleBadgeIcon', '🤝');
+  sEl('finaleFeeling', COLLAB.feeling || '—');
+  sEl('finaleFeelingIcon', FEELING_ICONS[COLLAB.feeling] || '💬');
+
+  // Rating & suggestion
+  const ratingEl = el('finaleRating');
+  if(ratingEl && COLLAB.rating > 0) {
+    ratingEl.style.display = 'block';
+    const starsEl = el('finaleStars');
+    if(starsEl) starsEl.textContent = '⭐'.repeat(COLLAB.rating) + '☆'.repeat(5 - COLLAB.rating);
+    const sugEl = el('finaleSuggestion');
+    if(sugEl && COLLAB.suggestion) sugEl.textContent = '"' + COLLAB.suggestion + '"';
+  }
+
+  // Random message
+  const msg = COLLAB_MESSAGES[Math.floor(Math.random() * COLLAB_MESSAGES.length)];
+  sEl('randomMessage', '"' + msg + '"');
+
+  showScreen('finaleScreen');
+  setTimeout(launchConfetti, 300);
+  // Auto-download this player's session CSV after 1.5s
+  setTimeout(autoDownloadSessionCSV, 1500);
+}
+
+function autoDownloadSessionCSV() {
+  if (!allResults.length) return;
+  const hdr = 'Timestamp,SessionID,PlayerName,Team,Department,Score,Percentage,Pass_Fail,CluesFound,Skipped,TimeTaken_s,Capability,Feeling,Rating,Suggestion,Date\n';
+  const rows = allResults.map(r => [
+    r.date,
+    `"${r.sessionId||''}"`,
+    `"${r.name||''}"`,
+    `"${r.team||''}"`,
+    `"${r.dept||''}"`,
+    r.score||0,
+    r.pct||0,
+    r.passed ? 'Pass' : 'Not Passed',
+    r.clues||0,
+    r.skipped||0,
+    r.timeTaken||0,
+    `"${r.capability||''}"`,
+    `"${r.feeling||''}"`,
+    r.rating||0,
+    `"${(r.suggestion||'').replace(/"/g,'')}"`,
+    r.date
+  ].join(','));
+  const csv = hdr + rows.join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const today = new Date().toLocaleDateString('en-GB').replace(/[/]/g,'-');
+  const playerSlug = (allResults[allResults.length-1]?.name||'player').replace(/[^a-zA-Z0-9]/g,'_').slice(0,20);
+  const fileName = `KH_ATR_${playerSlug}_${today}.csv`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  try {
+    a.click();
+    // Show success toast
+    const toast = el('downloadToast');
+    const nameEl = el('downloadFileName');
+    if (toast) {
+      if (nameEl) nameEl.textContent = fileName;
+      toast.style.display = 'block';
+    }
+  } catch(e) {
+    // Fallback: show manual download button (mobile browsers that block auto-download)
+    const fallback = el('downloadFallback');
+    if (fallback) fallback.style.display = 'block';
+  }
+  setTimeout(() => {
+    try { document.body.removeChild(a); } catch(e) {}
+    URL.revokeObjectURL(url);
+  }, 2000);
+}
+
+function saveCollabToStorage() {
+  if (!allResults.length) return;
+  const last = allResults[allResults.length - 1];
+  last.feeling = COLLAB.feeling;
+  last.rating = COLLAB.rating || 0;
+  last.suggestion = COLLAB.suggestion || '';
+  localStorage.setItem('kh_atr_v2', JSON.stringify(allResults));
+}
+
+// [buildCollabInsights removed — handled by buildCollabTab()]
+
+
+
+</script>
+
+<!--
+╔══════════════════════════════════════════════════════════════════════════╗
+║  HOW TO SAVE RESULTS TO GITHUB (instead of player's phone)              ║
+╠══════════════════════════════════════════════════════════════════════════╣
+║                                                                          ║
+║  STEP 1: Create a GitHub repo                                            ║
+║    → github.com → New repository → Name: kh-atr-results → Public/Private║
+║                                                                          ║
+║  STEP 2: Create a Personal Access Token                                  ║
+║    → github.com → Settings → Developer Settings                          ║
+║    → Personal Access Tokens → Tokens (classic)                           ║
+║    → Generate new token → select "repo" scope → Copy the token          ║
+║                                                                          ║
+║  STEP 3: Edit GITHUB_CONFIG at the top of the script section:           ║
+║    enabled: true                                                          ║
+║    owner:  'your-github-username'                                        ║
+║    repo:   'kh-atr-results'                                              ║
+║    token:  'ghp_your_token_here'                                         ║
+║                                                                          ║
+║  STEP 4: Connect Power BI to the CSV                                     ║
+║    → Power BI Desktop → Get Data → Web                                   ║
+║    → URL: https://raw.githubusercontent.com/USERNAME/REPO/main/results.csv║
+║    → Refresh: Set to every 15 minutes for live event dashboard           ║
+║                                                                          ║
+║  NOTE: The GitHub token is visible in the HTML source.                   ║
+║  For a public-facing game, use a write-only deploy key or a             ║
+║  Power Automate HTTP trigger instead (which hides the token server-side).║
+╚══════════════════════════════════════════════════════════════════════════╝
+-->
+</body>
+</html>
